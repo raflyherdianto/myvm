@@ -192,6 +192,17 @@ MyVM harus segera bisa dipakai di VPS sungguhan. Tahap 4 (rilis) dikerjakan sebe
 
 `npm run e2e:install` menguji semuanya dengan `sshd` asli, firewall yang hanya membuka port 22, dan rekaman lalu lintas yang diperiksa dari private key, passphrase, dan teks yang diketik.
 
+## Hasil uji di VM asli
+
+28 Desember 2026, satu VM hub dan satu VM lain yang agent-nya lewat Cloudflare Tunnel, versi `c05a2a3`. Koneksi diputus dengan me-restart atau mematikan container halaman.
+
+| Gangguan | Tersambung lagi |
+|---|---|
+| Restart, tiga kali | 1 sampai 2,3 detik |
+| Mati 2,5 menit | 26 detik setelah halaman menyala |
+
+Dari pukul 15.18 sampai 15.36 UTC tidak ada menit yang hilang di kedua VM, dan tidak ada putus lain di luar keempat gangguan itu. Uji 24 jam dilewati atas keputusan pemilik proyek, jadi kestabilan jangka panjang belum terbukti.
+
 ## Tambahan pada desain yang disetujui
 
 Saat mencocokkan desain dengan cara kerja Docker, ada empat keadaan yang belum tertampung. Semuanya memakai tampilan yang sudah ada, hanya kalimatnya yang baru:
@@ -260,7 +271,7 @@ Di akhir setiap tahap ada titik periksa: semua uji lolos, alurnya dicoba di brow
 |---|---|---|
 | Log hilang karena container dihapus sangat cepat | Tinggi, ini pembeda utama MyVM | Diuji paling awal (tugas 3) dengan `--rm`, deploy ulang, dan OOM |
 | Proxy Docker punya celah | Tinggi, setara root di VM | Menolak secara bawaan, uji untuk setiap alamat terlarang, tinjauan keamanan sebelum tahap 2 selesai |
-| Koneksi agent putus lewat Cloudflare | Sedang | Sambung ulang, simpan di disk, uji 24 jam (tugas 22) |
+| Koneksi agent putus lewat Cloudflare | Sedang | Sambung ulang, simpan di disk, diuji dengan pemutusan paksa (tugas 22). Uji 24 jam dilewati |
 | Agent tidak bisa menjangkau SSH host karena firewall | Sedang | Diuji di tugas 16. Panduan memuat aturan firewall yang tepat |
 | PostgreSQL terlalu berat untuk VPS 1 GB | Sedang | Uji beban 10 VM x 30 container x 30 hari di tugas 10 |
 | Hub dikuasai penyerang | Tinggi | Diterima di dokumen arah. Dampaknya dibatasi oleh kode, izin, dan perlindungan di sisi VM |

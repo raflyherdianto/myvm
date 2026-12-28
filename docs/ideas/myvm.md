@@ -58,14 +58,14 @@ Login hanya memberi hak memantau. Akses lebih dibuka per VM dan terkunci lagi se
 
 Harus benar, diuji sebelum backend dibangun:
 
-- [ ] Koneksi agent stabil lewat Cloudflare Tunnel. Uji: prototipe berjalan 24 jam, termasuk saat koneksi diputus paksa.
+- [ ] Koneksi agent stabil lewat Cloudflare Tunnel. Uji: prototipe berjalan 24 jam, termasuk saat koneksi diputus paksa. Hasil sementara: empat pemutusan paksa tanpa data yang hilang. Uji 24 jam dilewati.
 - [x] Kotak hitam menangkap log sebelum container hilang. Uji: deploy ulang, `docker run --rm`, dan container yang terkena OOM.
 - [x] Proxy benar-benar membatasi Docker. Uji: percobaan membuat container, `exec`, dan menghapus harus ditolak, begitu juga stop pada container yang dilindungi.
 
 Penting, bisa disesuaikan jika salah:
 
 - [ ] SSH bisa berjalan di dalam browser, termasuk di HP. Uji: prototipe kecil ke satu VM.
-- [ ] Agent di dalam container bisa menjangkau SSH milik host. Uji: pada VM dengan firewall aktif.
+- [x] Agent di dalam container bisa menjangkau SSH milik host. Uji: pada VM dengan firewall aktif.
 - [x] PostgreSQL cukup untuk grafik riwayat di VPS dengan RAM 1 GB. Uji: data simulasi 10 VM dengan 30 container selama 30 hari. Hasil: 289 MB di disk, hub 40 MB dan PostgreSQL 230 MB RAM, grafik dijawab dalam 18 ms atau kurang.
 - [ ] Orang lain memilih MyVM dibanding Beszel atau Dozzle. Uji: minta 3 sampai 5 pemilik VPS mencobanya.
 

@@ -157,8 +157,9 @@ Bergantung pada: 18. File: `.github/workflows/release.yml`
 
 Bergantung pada: 19. File: `frontend/public/*`, `README.md`, `SECURITY.md`, `LICENSE`
 
-### [ ] 22. Uji di VM asli (dikerjakan bersama)
-- [ ] Berjalan 24 jam lewat Cloudflare Tunnel, termasuk saat koneksi diputus paksa. Jumlah putus dan data yang hilang dicatat
+### [x] 22. Uji di VM asli (dikerjakan bersama)
+- [x] Koneksi lewat Cloudflare Tunnel diputus paksa empat kali. Jumlah putus dan data yang hilang dicatat di `plan.md`
+- [ ] Berjalan 24 jam. Dilewati atas keputusan pemilik proyek pada 28 Desember 2026, setelah 19 menit
 
 Bergantung pada: 19
 

@@ -121,6 +121,9 @@ The agent reaches the SSH server of its own VM and nothing else. When it does no
 | the host of MyVM | `docker compose exec backend myvm unban all` | Unblock every address |
 | the host of MyVM | `docker compose exec backend myvm agent revoke <name>` | Disconnect a VM |
 
+MyVM follows the newest images. To stay on one release instead, set `MYVM_VERSION=1.0.0` in the
+`.env` next to `compose.yml`, on every VM, and update again.
+
 ## Back up and restore
 
 In the folder of MyVM, on the VM that hosts it:
