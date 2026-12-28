@@ -2,7 +2,7 @@ import type { FromWorker, ToWorker } from '../ssh/worker'
 import { Refused, type Api, type Field, type ShellEnd, type Why } from './api'
 import type { Vm } from './types'
 
-async function call<T>(method: string, path: string, body?: unknown, patience = 15000): Promise<T> {
+async function call<T>(method: string, path: string, body?: unknown, patience = 15000, keepalive = false): Promise<T> {
   let res: Response
   try {
     res = await fetch(`/api${path}`, {
@@ -10,6 +10,7 @@ async function call<T>(method: string, path: string, body?: unknown, patience = 
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(patience),
+      keepalive,
     })
     if (res.ok) return (res.status === 204 ? undefined : await res.json()) as T
   } catch {
@@ -23,13 +24,16 @@ const at = (vm: string, container?: string) => `/vms/${encodeURIComponent(vm)}${
 
 const HIDDEN_FOR = 60000
 
+/** For what people do right before they close the page. The browser finishes it without the page. */
+const leave = (method: string, path: string) => call<void>(method, path, undefined, 15000, true)
+
 export const api: Api = {
   demo: null,
   kinds: ['control', 'terminal'],
   session: async () => (await call<{ in: boolean }>('GET', '/session')).in,
   password: (username, password) => call('POST', '/login/password', { username, password }),
   code: (code) => call('POST', '/login/code', { code }),
-  logout: () => call('POST', '/logout'),
+  logout: () => leave('POST', '/logout'),
 
   live(on) {
     let source: EventSource | null = null
@@ -116,7 +120,7 @@ export const api: Api = {
   confirmKey: (vm, token, code) => call('POST', `${at(vm)}/key/confirm`, { token, code }, 20000),
   access: () => call('GET', '/access'),
   unlock: async (vm, mode, code) => (await call<{ until: number }>('POST', `${at(vm)}/access`, { mode, code }, 20000)).until,
-  lock: (vm) => call('DELETE', `${at(vm)}/access`),
+  lock: (vm) => leave('DELETE', `${at(vm)}/access`),
   shell(vm, login, on) {
     // A worker of its own: ending it wipes the key, and heavy arithmetic does not freeze the page.
     const worker = new Worker(new URL('../ssh/worker.ts', import.meta.url), { type: 'module' })

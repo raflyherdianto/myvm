@@ -207,6 +207,22 @@ test.describe('logged in', () => {
     expect(await act(page, 'vm-1', 'myvm-agent/start'), 'access to another VM').toBe('403 locked')
   })
 
+  test('access stays locked for someone who locks it and leaves at once', async ({ page, context }) => {
+    await page.goto('/vms/vm-2')
+    await open(page, vm2)
+    await expect(page.locator('.loans')).toContainText('vm-2 is open')
+    // Far away from the hub, so that the page is gone before the answer arrives.
+    const network = await context.newCDPSession(page)
+    await network.send('Network.emulateNetworkConditions', { offline: false, latency: 500, downloadThroughput: -1, uploadThroughput: -1 })
+    await button(page, 'Lock now').first().click()
+    await page.goto('about:blank')
+    await network.detach()
+    await expect.poll(async () => (await context.cookies()).filter((c) => c.name.includes('myvm-open')).length, { timeout: 5000 }).toBe(0)
+    await page.goto('/vms/vm-2')
+    await expect(button(page, 'Open access').first()).toBeVisible()
+    await expect(page.locator('.loans')).toHaveCount(0)
+  })
+
   test('a new QR code on the VM ends open access and the old codes', async ({ page }) => {
     await page.goto('/vms/vm-1') // the hub's own VM never shows a QR code on the page
     await button(page, 'Open access').click()
