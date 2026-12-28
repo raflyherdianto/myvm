@@ -125,3 +125,27 @@ func TestTheFileStaysSmall(t *testing.T) {
 		t.Error("the oldest records should be dropped first")
 	}
 }
+
+// An agent that restarts within a minute has two records of it. The hub keeps the first one.
+func TestDoneForgetsBothPartsOfAMinute(t *testing.T) {
+	s, err := OpenSpool(filepath.Join(t.TempDir(), "records"), silent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	for _, key := range []string{"minute@1", "minute@1", "minute@2"} {
+		s.Add(wire.Record{Key: key, Minute: &wire.Minute{At: 1}})
+	}
+	sent := map[string]bool{}
+	if got, err := s.Next(sent, 10); err != nil || len(got) != 2 {
+		t.Fatalf("%+v %v", got, err)
+	}
+	s.Done("minute@1")
+	if n := s.unconfirmed(sent); n != 1 || len(s.items) != 1 {
+		t.Errorf("%d unconfirmed, %d left", n, len(s.items))
+	}
+	s.Done("minute@2")
+	if s.live != 0 || s.end != 0 {
+		t.Errorf("live = %d, end = %d", s.live, s.end)
+	}
+}

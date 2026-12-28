@@ -90,6 +90,7 @@ func (c *Collector) Memory(id string, until time.Time) []wire.Point {
 }
 
 func (c *Collector) Run(ctx context.Context) error {
+	defer c.keepMinute()                    // an update stops the agent at any moment
 	if _, err := c.host.cpu(); err != nil { // CPU use needs two readings
 		c.log.Error("could not read the CPU use", "error", err)
 	}
@@ -262,18 +263,21 @@ func (c *Collector) look(ctx context.Context, id string) (*wire.Container, docke
 // average adds a measurement to the current minute, and hands over the minute before it.
 func (c *Collector) average(now time.Time, u hostUse) {
 	if at := now.Truncate(time.Minute); !at.Equal(c.minute.at) {
-		if m := c.minute; m.n > 0 {
-			ms := m.at.UnixMilli()
-			c.keep(wire.Record{Key: "minute@" + m.at.UTC().Format(time.RFC3339), Minute: &wire.Minute{
-				At: ms, CPU: round(m.cpu / m.n), RAM: round(m.ram / m.n), Disk: round(m.disk / m.n),
-			}})
-		}
+		c.keepMinute()
 		c.minute = minute{at: at}
 	}
 	c.minute.n++
 	c.minute.cpu += u.cpuPct
 	c.minute.ram += float64(u.ramUsed) / float64(u.ramTotal) * 100
 	c.minute.disk += float64(u.diskUsed) / float64(u.diskTotal) * 100
+}
+
+func (c *Collector) keepMinute() {
+	if m := c.minute; m.n > 0 {
+		c.keep(wire.Record{Key: "minute@" + m.at.UTC().Format(time.RFC3339), Minute: &wire.Minute{
+			At: m.at.UnixMilli(), CPU: round(m.cpu / m.n), RAM: round(m.ram / m.n), Disk: round(m.disk / m.n),
+		}})
+	}
 }
 
 // StopRecord turns the black box of a stop into what is sent to the hub.

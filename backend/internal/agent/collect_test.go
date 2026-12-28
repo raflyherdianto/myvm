@@ -83,6 +83,20 @@ func TestMinutesAreAveraged(t *testing.T) {
 	}
 }
 
+// An update stops the agent in the middle of a minute.
+func TestStoppingKeepsTheMinuteThatRuns(t *testing.T) {
+	var kept []wire.Record
+	c := NewCollector(nil, ".", func(r wire.Record) { kept = append(kept, r) }, silent)
+	at := time.Date(2026, 12, 26, 10, 0, 0, 0, time.UTC)
+	c.average(at.Add(50*time.Second), hostUse{cpuPct: 30, ramUsed: 1, ramTotal: 4, diskUsed: 1, diskTotal: 2})
+	ctx, stop := context.WithCancel(context.Background())
+	stop()
+	_ = c.Run(ctx)
+	if len(kept) != 1 || *kept[0].Minute != (wire.Minute{At: at.UnixMilli(), CPU: 30, RAM: 25, Disk: 50}) {
+		t.Errorf("%+v", kept)
+	}
+}
+
 func TestFollowSendsOldAndNewLinesMasked(t *testing.T) {
 	f, d := startDocker(t)
 	f.start("a")

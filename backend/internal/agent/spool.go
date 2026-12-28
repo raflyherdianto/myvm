@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"slices"
 	"sync"
 
 	"myvm/internal/wire"
@@ -149,17 +150,17 @@ func (s *Spool) unconfirmed(sent map[string]bool) int {
 	return len(waiting)
 }
 
-// Done forgets a record that the hub has stored.
+// Done forgets a record that the hub has stored. An agent that restarts within a minute has
+// two records of it, and the hub keeps the first.
 func (s *Spool) Done(key string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for i, it := range s.items {
+	s.items = slices.DeleteFunc(s.items, func(it spooled) bool {
 		if it.key == key {
 			s.live -= it.size
-			s.items = append(s.items[:i:i], s.items[i+1:]...)
-			break
 		}
-	}
+		return it.key == key
+	})
 	s.tidy()
 	poke(s.wake)
 }
