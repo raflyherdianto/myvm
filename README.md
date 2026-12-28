@@ -124,7 +124,7 @@ used a terminal.
 | the host of MyVM | `docker compose exec backend myvm unban all` | Unblock every address |
 | the host of MyVM | `docker compose exec backend myvm agent revoke <name>` | Disconnect a VM |
 
-MyVM follows the newest images. To stay on one release instead, set `MYVM_VERSION=1.0.0` in the
+MyVM follows the newest images. To stay on one release instead, set `MYVM_VERSION=1.1.0` in the
 `.env` next to `compose.yml`, on every VM, and update again.
 
 ## Back up and restore
@@ -139,8 +139,8 @@ Keep `myvm.sql` together with `.env`. One is of no use without the other. To res
 another VM, put both and `compose.yml` in a folder and run:
 
 ```sh
-docker compose up -d
 docker compose stop backend
+docker compose run --rm migrate
 docker compose exec -T db psql -q -v ON_ERROR_STOP=1 -U myvm myvm < myvm.sql
 docker compose up -d
 ```

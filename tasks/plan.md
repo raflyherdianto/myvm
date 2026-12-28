@@ -203,6 +203,8 @@ MyVM harus segera bisa dipakai di VPS sungguhan. Tahap 4 (rilis) dikerjakan sebe
 
 Dari pukul 15.18 sampai 15.36 UTC tidak ada menit yang hilang di kedua VM, dan tidak ada putus lain di luar keempat gangguan itu. Uji 24 jam dilewati atas keputusan pemilik proyek, jadi kestabilan jangka panjang belum terbukti.
 
+Pembaruan ke `4d5c2a2` pada hari yang sama menghilangkan satu menit riwayat di VM hub, karena agent baru menyimpan rata-rata saat menit berikutnya dimulai. Sejak 1.1.0 agent menyimpannya juga saat berhenti.
+
 ## Tambahan pada desain yang disetujui
 
 Saat mencocokkan desain dengan cara kerja Docker, ada empat keadaan yang belum tertampung. Semuanya memakai tampilan yang sudah ada, hanya kalimatnya yang baru:

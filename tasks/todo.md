@@ -164,7 +164,10 @@ Bergantung pada: 19. File: `frontend/public/*`, `README.md`, `SECURITY.md`, `LIC
 Bergantung pada: 19
 
 ### Titik periksa F
-- [ ] Semua kriteria terpenuhi dan siap diumumkan
+- [ ] Semua kriteria terpenuhi dan siap diumumkan. Yang belum terbukti:
+  - [ ] Container mati, pesan Telegram masuk ke HP, dan penyebabnya terlihat tanpa SSH, di VM asli
+  - [ ] MyVM dipasang di layar utama HP, dan terminal bisa dipakai dengan keyboard HP
+  - [ ] Berjalan 24 jam tanpa data yang hilang
 
 ## Ditunda sampai setelah rilis pertama
 

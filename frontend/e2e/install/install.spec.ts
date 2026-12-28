@@ -3,8 +3,14 @@ import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { code, docker, newQr, setup, shell } from '../hub/lab'
 
+// Every test needs what the ones before it did.
+test.describe.configure({ mode: 'serial' })
+
 const password = 'only used in this test'
 let secret = ''
+
+/** In the log of an agent. "not connected to the hub" is there as well. */
+const connected = 'msg="connected to the hub"'
 
 async function login(page: Page) {
   await page.goto('/')
@@ -73,7 +79,7 @@ test('from an empty VM to a container that is stopped from the page', async ({ p
     await page.goto('about:blank') // a page would complain while the hub is away
     shell(1, 'cd /root/myvm && docker compose down 2>&1 && docker compose up -d 2>&1')
     shell(2, 'cd ~/myvm-agent && docker compose up -d --force-recreate 2>&1')
-    await expect.poll(() => shell(2, 'docker logs myvm-agent 2>&1'), { timeout: 60_000 }).toContain('connected to the hub"')
+    await expect.poll(() => shell(2, 'docker logs myvm-agent 2>&1'), { timeout: 60_000 }).toContain(connected)
     await page.goto('/vms/vm-2/containers/web')
     await expect(page.locator('.why h2')).toHaveText('web was stopped by an admin')
     await button(page, 'Open access to start it').click()
@@ -107,7 +113,7 @@ test('the commands of the guide do what the guide says', async ({ page }) => {
     const [list, restart, log] = await guide(page, 'vm-2', 'silent')
     expect(shell(2, list)).toMatch(/Up .*myvm-agent/)
     shell(2, restart)
-    await expect.poll(() => shell(2, log), { timeout: 30_000 }).toContain('connected to the hub"')
+    await expect.poll(() => shell(2, log), { timeout: 30_000 }).toContain(connected)
   })
   await test.step('back up', async () => {
     const [backup] = await guide(page, 'vm-1', 'backup')
@@ -250,8 +256,15 @@ test('a terminal on the VM itself, and nobody in between can read it', async ({ 
 test('a backup brings everything back', async ({ page }) => {
   const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8')
   const [backup, restore] = [...readme.split('## Back up and restore')[1].matchAll(/```sh\n(.*?)```/gs)].map((m) => m[1])
-  shell(1, `cd /root/myvm\n${backup}\ndocker compose down --volumes 2>&1\n${restore.replaceAll('up -d', 'up -d 2>&1').replace('stop backend', 'stop backend 2>&1')}`)
-  await expect.poll(() => shell(2, 'docker logs --since 20s myvm-agent 2>&1'), { timeout: 90_000 }).toContain('connected to the hub"')
+  shell(1, `cd /root/myvm\n${backup}\ndocker compose down --volumes 2>&1`)
+  const log = `docker logs --since ${shell(2, 'date -u +%Y-%m-%dT%H:%M:%SZ')} myvm-agent 2>&1`
+  // Somebody who types the commands gives the other VMs time to call in between.
+  for (const line of restore.trim().split('\n')) {
+    shell(1, `cd /root/myvm && ${line} 2>&1`)
+    shell(2, 'docker restart -t 2 myvm-agent && sleep 3')
+  }
+  await expect.poll(() => shell(2, log), { timeout: 90_000 }).toContain(connected)
+  expect(shell(2, log), 'no hub without data was there to refuse it').not.toContain('does not accept')
   await login(page)
   await page.goto('/audit')
   await expect(page.getByText('Stopped web').first()).toBeVisible()
