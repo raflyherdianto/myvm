@@ -63,6 +63,17 @@ test('a command can still be copied by hand when the browser refuses', async ({ 
   const command = await page.locator('.cmd pre').innerText()
   expect(await page.evaluate(() => getSelection()!.toString())).toBe(command)
   await expect(button(page, 'Copy')).toBeVisible() // it does not claim that it was copied
+
+  // The answer may also come when the command is no longer on the page.
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => new Promise((_, no) => {
+      addEventListener('refuse', () => no(new DOMException('Write permission denied.', 'NotAllowedError')))
+    })
+  })
+  await button(page, 'Copy').click()
+  await button(page, 'Back').click()
+  await expect(page.locator('.cmd')).toHaveCount(0)
+  await page.evaluate(() => new Promise((done) => { dispatchEvent(new Event('refuse')); setTimeout(done, 100) }))
 })
 
 test('search finds containers', async ({ page }) => {

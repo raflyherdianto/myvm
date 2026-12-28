@@ -10,7 +10,7 @@ async function copy() {
     await navigator.clipboard.writeText(props.text)
   } catch {
     // The browser does not allow it. With the text selected, copying by hand is one step.
-    getSelection()?.selectAllChildren(shown.value!)
+    if (shown.value) getSelection()?.selectAllChildren(shown.value)
     return
   }
   copied.value = true
