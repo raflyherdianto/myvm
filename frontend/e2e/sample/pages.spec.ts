@@ -60,7 +60,7 @@ test('a command can still be copied by hand when the browser refuses', async ({ 
   await page.goto('/vms/new')
   await page.click('.box .btn')
   await button(page, 'Copy').click()
-  const command = await page.locator('.cmd pre').innerText()
+  const command = await page.locator('.cmd pre').first().innerText()
   expect(await page.evaluate(() => getSelection()!.toString())).toBe(command)
   await expect(button(page, 'Copy')).toBeVisible() // it does not claim that it was copied
 

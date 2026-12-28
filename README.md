@@ -45,6 +45,9 @@ that protects your data.
 **3. Add your other VMs** on the page: choose *Add a VM* and paste the command it shows into
 that VM. A VM only connects outward, so its firewall can stay closed.
 
+If Docker answers `permission denied`, your user may not use it. Put `sudo` in front of every
+`docker` command here.
+
 **On your phone,** open the page and choose *Install app* or *Add to Home screen* in the menu of
 the browser. MyVM then opens like an app.
 

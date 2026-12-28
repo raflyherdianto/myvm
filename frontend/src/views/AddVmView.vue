@@ -148,6 +148,7 @@ function finish() {
       <h2 ref="heading" tabindex="-1">{{ t('add.run', { name }) }}</h2>
       <p>{{ t('add.runHelp') }}</p>
       <CommandBox :text="command" />
+      <details><summary>{{ t('add.denied') }}</summary><p class="small">{{ t('add.deniedHelp') }}</p><CommandBox text="cd ~/myvm-agent && sudo docker compose up -d" /></details>
       <p v-if="expired" class="error" role="alert">{{ t('add.expired') }}</p>
       <p v-else class="wait" role="status"><LoaderCircle :size="20" aria-hidden="true" />{{ t('add.waiting', { name }) }}</p>
       <p v-if="!expired" class="mute small">{{ t('add.until', { time: time(ticket.until) }) }}</p>

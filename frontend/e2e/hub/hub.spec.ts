@@ -73,7 +73,7 @@ test.describe('logged in', () => {
     await page.fill('#a-name', 'vm-2')
     await page.check('input[value=control]')
     await page.click('.box .btn')
-    const command = await page.locator('.cmd').innerText()
+    const command = await page.locator('.cmd').first().innerText()
     expect(command).toContain('MYVM_MODE=control')
     const shown = page.waitForResponse('**/api/vms/vm-2/key', { timeout: 40_000 }) // starting the agent counts too
     lab('join', command.match(/MYVM_TOKEN=(\S+)/)![1], 'control', 'Online shop')
