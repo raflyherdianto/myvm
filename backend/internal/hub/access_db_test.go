@@ -85,6 +85,7 @@ func (x *site) guarded(name, mode string, prepare func(dir string)) (token strin
 	}
 	l.Access = agent.NewAccess(l.Dir, mode, quiet)
 	desk := &agent.Desk{Access: l.Access, Docker: client, Watcher: agent.NewWatcher(client, func(agent.Stop) {}, quiet), Changed: func() {}, Log: quiet}
+	desk.Relay = agent.NewRelay(l.Access, echo(x.t), l.Relay, quiet)
 	l.Answer = desk.Answer
 	x.run(l)
 	x.await(name+" sends data", func() bool { return x.seenContainers(name) == 2 })

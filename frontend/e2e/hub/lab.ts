@@ -79,4 +79,4 @@ export const setup = (username: string, password: string, program = '/lab/myvm')
   ])
 
 /** Runs "agent new-qr" on a VM, and returns the new key. */
-export const newQr = (vm: 1 | 2) => talk(vm, 'myvm-agent', ['/lab/agent', 'new-qr'], [['from the app: ', (out) => code(keyIn(out))]])
+export const newQr = (vm: 1 | 2, program = '/lab/agent') => talk(vm, 'myvm-agent', [program, 'new-qr'], [['from the app: ', (out) => code(keyIn(out))]])

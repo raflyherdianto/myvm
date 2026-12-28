@@ -2,3 +2,6 @@
 .impeccable/
 .env
 /backend/bin/
+# made by backend/build.sh
+/frontend/src/ssh/ssh.wasm
+/frontend/src/ssh/wasm_exec.js

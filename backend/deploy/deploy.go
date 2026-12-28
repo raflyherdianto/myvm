@@ -74,8 +74,8 @@ MYVM_PUBLIC_URL=%s
 # The name of this VM on the page. It is fixed once the VM is registered.
 MYVM_NAME=vm-1
 
-# What may be opened on this VM, besides looking: monitor (nothing) or control (start, stop
-# and restart containers, with a code from your authenticator app).
+# What may be opened on this VM with a code from your authenticator app, besides looking:
+# monitor (nothing), control (start, stop and restart containers) or terminal (also SSH).
 MYVM_MODE=monitor
 
 # "tunnel" starts the Cloudflare Tunnel of this token. Leave both empty when you already run

@@ -70,6 +70,37 @@ export interface OpenAccess {
 export type Action = 'start' | 'stop' | 'restart'
 export type Scenario = 'incident' | 'healthy' | 'single' | 'empty'
 
+/** Why a terminal ended. Empty means that the shell ended by itself, for example with "exit". */
+export type ShellEnd =
+  | '' | 'key' | 'passphrase' | 'wrong-passphrase' | 'user' | 'host-key' | 'untrusted' | 'ssh' | 'lost' | 'server' | 'out'
+  | 'locked' | 'mode' | 'offline' | 'slow' | 'busy' | 'failed'
+
+export interface ShellLogin {
+  user: string
+  /** The content of the key file. It stays in the browser. */
+  key: Uint8Array<ArrayBuffer>
+  passphrase: string
+  /** What the server showed last time, or empty. */
+  hostKey: string
+  cols: number
+  rows: number
+}
+export interface ShellFeed {
+  /** The next output comes after shown was called, so that nothing piles up. */
+  output(bytes: Uint8Array, shown: () => void): void
+  /** This browser has not seen the server before. Go on with trust() or close(). */
+  first(hostKey: string): void
+  ready(): void
+  /** hostKey is set when the server showed another one than last time. */
+  ended(why: ShellEnd, hostKey: string): void
+}
+export interface Shell {
+  write(bytes: Uint8Array<ArrayBuffer>): void
+  resize(cols: number, rows: number): void
+  trust(): void
+  close(): void
+}
+
 /** What only the version with sample data has. */
 export interface Demo {
   Switcher: Component
@@ -116,6 +147,8 @@ export interface Api {
   /** Returns when the access ends. */
   unlock(vm: string, mode: Loan, code: string): Promise<number>
   lock(vm: string): Promise<void>
+  /** Logs in to the VM with SSH. The hub passes on what it cannot read. */
+  shell(vm: string, login: ShellLogin, on: ShellFeed): Shell
   /** Returns when Docker is done. */
   act(vm: string, container: string, action: Action): Promise<void>
 }

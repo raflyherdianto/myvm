@@ -47,6 +47,7 @@ type Agents struct {
 	beats map[string]*wire.Beat
 	heard map[string]time.Time           // last measurement since the hub started
 	stops map[string]map[string]lastStop // newest stop by VM id and container name
+	calls map[string]*call               // terminals that wait for the agent, by RelayHeader
 
 	logLife time.Duration // how long stops are kept
 }
@@ -90,6 +91,7 @@ func NewAgents(s *store.Store, localToken string, changed func(), log *slog.Logg
 	return &Agents{
 		store: s, log: log, localToken: localToken, changed: changed, logLife: days(7), // until Load reads the settings
 		links: map[string]*link{}, seen: map[string]time.Time{}, heard: map[string]time.Time{}, beats: map[string]*wire.Beat{}, stops: map[string]map[string]lastStop{},
+		calls: map[string]*call{},
 	}
 }
 
@@ -152,6 +154,7 @@ func (a *Agents) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST "+wire.EnrolPath, a.enrol)
 	mux.HandleFunc("GET "+wire.ConnectPath, a.connect)
+	mux.HandleFunc("GET "+wire.RelayPath, a.relay)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { health(w, r, a.store) })
 	return mux
 }
@@ -195,19 +198,28 @@ func (a *Agents) enrol(w http.ResponseWriter, r *http.Request) {
 	a.changed()
 }
 
-func (a *Agents) connect(w http.ResponseWriter, r *http.Request) {
+// whose finds the VM that the credential of an agent belongs to, or answers that there is none.
+func (a *Agents) whose(w http.ResponseWriter, r *http.Request) (vm store.VM, credential []byte, ok bool) {
 	token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 	if !ok {
 		http.Error(w, "credential missing", http.StatusUnauthorized)
-		return
+		return vm, nil, false
 	}
-	credential := secret.HashToken(token)
+	credential = secret.HashToken(token)
 	vm, err := a.store.VMByCredential(r.Context(), credential)
 	if errors.Is(err, store.ErrNotFound) {
 		http.Error(w, "this agent is not registered", http.StatusUnauthorized)
-		return
+		return vm, nil, false
 	} else if err != nil {
 		http.Error(w, "try again later", http.StatusServiceUnavailable)
+		return vm, nil, false
+	}
+	return vm, credential, true
+}
+
+func (a *Agents) connect(w http.ResponseWriter, r *http.Request) {
+	vm, credential, ok := a.whose(w, r)
+	if !ok {
 		return
 	}
 	conn, err := websocket.Accept(w, r, nil)

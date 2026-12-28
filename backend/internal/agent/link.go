@@ -270,6 +270,24 @@ func (l *Link) connect(ctx context.Context, credential string) error {
 	}
 }
 
+// Relay opens a second connection to the hub, which carries one terminal.
+func (l *Link) Relay(ctx context.Context, id string) (*websocket.Conn, error) {
+	credential, err := l.credential()
+	if err != nil {
+		return nil, err
+	}
+	u := *l.Hub
+	u.Path = wire.RelayPath
+	conn, _, err := websocket.Dial(ctx, u.String(), &websocket.DialOptions{
+		HTTPClient: direct, HTTPHeader: http.Header{"Authorization": {"Bearer " + credential}, wire.RelayHeader: {id}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	conn.SetReadLimit(wire.MaxRelay)
+	return conn, nil
+}
+
 func (l *Link) beat(ctx context.Context, conn *websocket.Conn) error {
 	if l.Latest == nil {
 		return nil
@@ -288,7 +306,7 @@ func (l *Link) beat(ctx context.Context, conn *websocket.Conn) error {
 
 const (
 	maxFollows = 10 // logs that can be watched at the same time
-	maxActions = 10 // starts, stops and restarts that can run at the same time
+	maxActions = 10 // starts, stops, restarts and new terminals that can run at the same time
 )
 
 // listen handles what the hub sends.
@@ -337,7 +355,7 @@ func (l *Link) listen(ctx context.Context, conn *websocket.Conn, tasks *sync.Wai
 		case m.Ask != nil && l.Answer != nil:
 			ask := *m.Ask
 			// Everything about access is quick and never has to wait for a slow container.
-			if !isAction(ask.Do) {
+			if !isAction(ask.Do) && ask.Do != "terminal" {
 				if err := answer(ask, l.Answer(ctx, ask)); err != nil {
 					return err
 				}

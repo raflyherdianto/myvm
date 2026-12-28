@@ -8,6 +8,7 @@ showing the address of any of them. You host it yourself.
 - Why a container stopped, with its last log lines, even after the container is gone
 - Alerts by Telegram or webhook
 - Start, stop and restart containers, with a code from your authenticator app for each VM
+- A terminal on the VM: SSH in the browser, with a private key that never leaves it
 
 It needs no Prometheus and no Grafana, but can give its numbers to Prometheus.
 
@@ -87,6 +88,22 @@ Every VM has its own code, and access closes after 30 minutes. Cloudflare Tunnel
 and MyVM itself cannot be stopped from the page. Protect others with the label
 `myvm.protect=true`.
 
+## Open a terminal from the page
+
+Do the same with `MYVM_MODE=terminal`, which also allows control. Opening the terminal then
+takes the code of the VM, a user on the VM, and the private key that you use for SSH anyway.
+A PuTTY key (`.ppk`) has to be exported as an OpenSSH key first.
+
+The page reads the key in the browser and runs SSH there. MyVM only passes on the encrypted
+connection. The first time, compare the fingerprint that the page shows. When it is another
+one later, the page stops and warns you.
+
+The agent reaches the SSH server of its own VM and nothing else. When it does not answer:
+
+- The server listens on another port: set `MYVM_SSH=host:2222` in `.env`.
+- The firewall accepts SSH from certain addresses only: let the Docker networks in too, for
+  example with `sudo ufw allow from 172.16.0.0/12 to any port 22 proto tcp`.
+
 ## Everyday commands
 
 | On | Command | What it does |
@@ -104,7 +121,8 @@ and MyVM itself cannot be stopped from the page. Protect others with the label
 - No VM has an open port. The hub cannot reach a VM; each agent connects to the hub.
 - Only a small proxy without a network sees the Docker socket. It passes on a short list of
   requests, and can never create or remove a container or run a command in one.
-- The agent on the VM checks the code and the 30 minutes, not the web app.
+- The agent on the VM checks the code and the 30 minutes, not the web app. A terminal is cut
+  off when they are over. What you type in it is not recorded.
 - Containers run without root (except that proxy and the start of the database), without
   extra rights and with a read-only file system.
 
@@ -119,6 +137,9 @@ Please report security problems privately, under *Security* in this repository.
 cd backend && go test ./...          # Go 1.27
 cd frontend && npm ci && npm run dev:demo   # Node 26, with sample data
 ```
+
+`backend/build.sh` also builds the SSH client for the browser, which the web app needs when it
+does not run with sample data.
 
 The folder `backend/lab` holds two pretend VMs for the tests that need a real Docker. A push to
 `main` tests everything and publishes the images as `latest`; a tag such as `v1.0.0` publishes

@@ -1,4 +1,5 @@
-import { Refused, type Api, type Field, type Why } from './api'
+import type { FromWorker, ToWorker } from '../ssh/worker'
+import { Refused, type Api, type Field, type ShellEnd, type Why } from './api'
 import type { Vm } from './types'
 
 async function call<T>(method: string, path: string, body?: unknown, patience = 15000): Promise<T> {
@@ -20,14 +21,11 @@ async function call<T>(method: string, path: string, body?: unknown, patience = 
 
 const at = (vm: string, container?: string) => `/vms/${encodeURIComponent(vm)}${container ? `/containers/${encodeURIComponent(container)}` : ''}`
 
-/** The terminal comes with the next stage. Until then control is the highest mode. */
-const usable = (vm: Vm): Vm => (vm.ceiling === 'terminal' ? { ...vm, ceiling: 'control' } : vm)
-
 const HIDDEN_FOR = 60000
 
 export const api: Api = {
   demo: null,
-  kinds: ['control'],
+  kinds: ['control', 'terminal'],
   session: async () => (await call<{ in: boolean }>('GET', '/session')).in,
   password: (username, password) => call('POST', '/login/password', { username, password }),
   code: (code) => call('POST', '/login/code', { code }),
@@ -50,9 +48,9 @@ export const api: Api = {
         wait = 1000
         const { vms, now } = JSON.parse(e.data) as { vms: Vm[]; now: number }
         on.connected(true)
-        on.fleet(vms.map(usable), now)
+        on.fleet(vms, now)
       })
-      source.addEventListener('vm', (e) => on.vm(usable(JSON.parse(e.data) as Vm)))
+      source.addEventListener('vm', (e) => on.vm(JSON.parse(e.data) as Vm))
       source.addEventListener('alerts', () => on.alerts())
       source.addEventListener('out', () => {
         shut()
@@ -119,5 +117,31 @@ export const api: Api = {
   access: () => call('GET', '/access'),
   unlock: async (vm, mode, code) => (await call<{ until: number }>('POST', `${at(vm)}/access`, { mode, code }, 20000)).until,
   lock: (vm) => call('DELETE', `${at(vm)}/access`),
+  shell(vm, login, on) {
+    // A worker of its own: ending it wipes the key, and heavy arithmetic does not freeze the page.
+    const worker = new Worker(new URL('../ssh/worker.ts', import.meta.url), { type: 'module' })
+    const tell = (m: ToWorker, give: ArrayBuffer[] = []) => worker.postMessage(m, give)
+    const end = (why: ShellEnd, hostKey = '') => {
+      worker.terminate()
+      on.ended(why, hostKey)
+    }
+    worker.onerror = () => end('server')
+    worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
+      if (data.is === 'output') on.output(data.bytes, () => tell({ do: 'shown' }))
+      else if (data.is === 'first') on.first(data.hostKey)
+      else if (data.is === 'ready') on.ready()
+      else end(data.why, data.hostKey)
+    }
+    const url = new URL(`/api${at(vm)}/terminal`, location.href)
+    url.protocol = url.protocol.replace('http', 'ws')
+    const key = login.key.slice()
+    tell({ do: 'open', url: url.href, login: { ...login, key } }, [key.buffer])
+    return {
+      write: (bytes) => tell({ do: 'write', bytes }, [bytes.buffer]),
+      resize: (cols, rows) => tell({ do: 'resize', cols, rows }),
+      trust: () => tell({ do: 'trust' }),
+      close: () => worker.terminate(),
+    }
+  },
   act: (vm, container, action) => call('POST', `${at(vm, container)}/${action}`, undefined, 95000),
 }

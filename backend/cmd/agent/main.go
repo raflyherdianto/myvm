@@ -29,8 +29,8 @@ import (
 const usage = `usage: agent <command>
 
   run            watch this VM and report to the hub
-                 (settings: MYVM_HUB, MYVM_TOKEN, MYVM_NAME, MYVM_NOTE, MYVM_MODE, MYVM_DATA,
-                 MYVM_DISK)
+                 (settings: MYVM_HUB, MYVM_TOKEN, MYVM_NAME, MYVM_NOTE, MYVM_MODE, MYVM_SSH,
+                 MYVM_DATA, MYVM_DISK)
   docker-proxy   guard the Docker socket (settings: MYVM_MODE, MYVM_DOCKER_SOCKET, MYVM_PROXY_SOCKET)
   new-qr         make a new code for this VM and lock all open access
   watch          print a record for every container that stops
@@ -153,8 +153,13 @@ func report(ctx context.Context, log *slog.Logger) error {
 	link.Follow = func(ctx context.Context, f wire.Follow, send func(wire.Lines) error) {
 		agent.Follow(ctx, client, f, send)
 	}
+	ssh := env("MYVM_SSH", "host:22")
+	if _, err := agent.SSHAddress(ssh); err != nil && mode == dockerproxy.Terminal {
+		return err
+	}
 	link.Access = agent.NewAccess(link.Dir, string(mode), log)
-	desk := &agent.Desk{Access: link.Access, Docker: client, Watcher: watcher, Changed: collector.Soon, Log: log}
+	desk := &agent.Desk{Access: link.Access, Docker: client, Watcher: watcher, Changed: collector.Soon, Log: log,
+		Relay: agent.NewRelay(link.Access, ssh, link.Relay, log)}
 	link.Answer = desk.Answer
 	link.Hello = wire.Hello{Protocol: wire.Protocol, Version: buildinfo.Version, Mode: string(mode), Note: os.Getenv("MYVM_NOTE")}
 

@@ -4,10 +4,7 @@ import { button, expect, healthy, test } from '../base'
 /** Opens access to the VM on the page. Any code works except 000000. */
 async function open(page: Page, terminal = false) {
   await page.click('.access .btn')
-  if (terminal) {
-    await page.check('dialog input[value=terminal]')
-    await page.click('dialog .plain') // the sample private key
-  }
+  if (terminal) await page.check('dialog input[value=terminal]')
   await page.fill('#unlock-code', '123456')
   await page.click('dialog .btn.brass')
   await expect(page.locator('.access.open')).toBeVisible()
@@ -52,29 +49,81 @@ test('five wrong codes block the VM', async ({ page }) => {
   await expect(page.locator('.access.open')).toHaveCount(0)
 })
 
-test('the terminal needs a private key', async ({ page }) => {
-  await page.goto('/vms/vm-1')
-  await page.click('.access .btn')
-  await page.check('dialog input[value=terminal]')
-  await page.fill('#unlock-code', '123456')
-  await page.click('dialog .btn.brass')
-  await expect(page.locator('dialog .error')).toHaveCount(1)
-  await expect(page.locator('dialog[open]')).toHaveCount(1)
-})
-
-test('the terminal closes with exit', async ({ page }) => {
+/** Goes from the page of a VM to its terminal, and logs in with the sample key. */
+async function terminal(page: Page) {
   await page.goto('/vms/vm-1')
   await open(page, true)
   await page.click('.access a.btn')
   await page.waitForURL('**/terminal')
-  await page.fill('.term input', 'df -h')
-  await page.keyboard.press('Enter')
-  await expect(page.locator('.screen')).toContainText('/dev/sda1')
+  await page.fill('#ssh-user', 'ubuntu')
+  await button(page, 'Use a sample key').click()
+  await button(page, 'Connect').click()
+}
+const screen = (page: Page) => page.locator('.xterm-rows')
+
+test('the terminal needs a private key', async ({ page }) => {
+  await page.goto('/vms/vm-1')
+  await open(page, true)
+  await page.click('.access a.btn')
+  await page.fill('#ssh-user', 'ubuntu')
+  await button(page, 'Connect').click()
+  await expect(page.locator('main .error')).toHaveText('Choose a key file first.')
+  await expect(page.locator('.term')).toHaveCount(0)
+})
+
+test('the terminal asks about a new server once, and works until exit', async ({ page }) => {
+  await terminal(page)
+  await expect(page.locator('.over')).toContainText('SHA256:')
+  await healthy(page)
+  await button(page, 'Yes, connect').click()
+  await expect(screen(page)).toContainText('ubuntu@vm-1:~$')
+  await page.keyboard.type('df -h\n')
+  await expect(screen(page)).toContainText('/dev/sda1')
   await page.keyboard.press('ArrowUp')
-  await expect(page.locator('.term input')).toHaveValue('df -h')
-  await page.fill('.term input', 'exit')
   await page.keyboard.press('Enter')
+  await expect(screen(page).getByText('/dev/sda1')).toHaveCount(2)
+  await healthy(page)
+  await page.keyboard.type('exit\n')
+  await expect(page.locator('.done')).toContainText('The session has ended.')
+  await button(page, 'Connect again').click()
+  await expect(screen(page)).toContainText('Type help')
+  await expect(page.locator('.over')).toHaveCount(0) // the browser knows the server now
+})
+
+test('locking closes the terminal and drops the key', async ({ page }) => {
+  await terminal(page)
+  await button(page, 'Yes, connect').click()
+  await expect(screen(page)).toContainText('ubuntu@vm-1:~$')
+  await button(page, 'Lock now').first().click()
   await expect(page.locator('.shut')).toBeVisible()
+  await expect(page.locator('.xterm')).toHaveCount(0)
+  await button(page, 'Open terminal').click()
+  await page.fill('#unlock-code', '123456')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#ssh-user')).toHaveValue('ubuntu') // remembered, the key is not
+  await expect(page.getByText('Choose key file')).toBeVisible()
+})
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })
+  test('the terminal fills the screen and has the missing keys', async ({ page }) => {
+    await terminal(page)
+    await button(page, 'Yes, connect').tap()
+    await expect(screen(page)).toContainText('$')
+    const box = await page.locator('.term').boundingBox()
+    expect(box).toMatchObject({ x: 0, y: 0, width: 360, height: 740 })
+    await page.keyboard.type('whoami\n')
+    await expect(screen(page)).toContainText('ubuntu')
+    await button(page, 'Up').tap()
+    await expect(screen(page).getByText('whoami')).toHaveCount(2)
+    await button(page, 'Ctrl').tap()
+    await page.keyboard.type('c')
+    await expect(screen(page)).toContainText('^C')
+    await expect(button(page, 'Ctrl')).toHaveAttribute('aria-pressed', 'false')
+    await healthy(page)
+    await button(page, 'Close').tap()
+    await expect(page.locator('#ssh-user')).toBeVisible()
+  })
 })
 
 test('a VM never opens more than it allows', async ({ page }) => {

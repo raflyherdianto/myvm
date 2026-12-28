@@ -116,6 +116,8 @@ services:
       MYVM_NAME: ${MYVM_NAME:-vm-1}
       MYVM_NOTE: ${MYVM_NOTE:-}
       MYVM_MODE: ${MYVM_MODE:-monitor}
+      # The SSH server of this VM, for the terminal. "host" is the VM itself.
+      MYVM_SSH: ${MYVM_SSH:-host:22}
     volumes:
       - socket:/run/myvm
       - agent:/var/lib/myvm

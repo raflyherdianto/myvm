@@ -181,6 +181,17 @@ MyVM harus segera bisa dipakai di VPS sungguhan. Tahap 4 (rilis) dikerjakan sebe
 
 `lab/install.sh` memasang image yang sebenarnya di VM tiruan kosong, dan `npm run e2e:install` mengujinya dari login sampai pembaruan.
 
+## Hasil Tahap 3: Terminal
+
+- Browser membuka WebSocket ke hub. Hub meminta agent, dan agent membawa sambungan kedua ke hub yang tersambung ke `sshd`. Yang lewat hanya data yang sudah dienkripsi SSH.
+- Agent menemukan VM-nya sendiri lewat alamat pertama jaringan Docker-nya (`MYVM_SSH=host:22`). Ini juga berlaku di jaringan internal, jadi agent di VM hub tidak perlu akses internet.
+- Izin diperiksa agent setiap detik. Terminal ditutup di VM saat akses dikunci atau waktunya habis, walaupun hub tidak meminta.
+- Private key dipilih di halaman terminal, bukan di jendela kode. Urutannya jadi: kode dulu, lalu kunci. Salah pilih kunci tidak menghabiskan kode.
+- SSH berjalan di worker sendiri. Menutup terminal mematikan worker itu, sehingga kuncinya ikut hilang.
+- Kebijakan keamanan halaman bertambah `wasm-unsafe-eval` saja. xterm.js ditangani di `src/ssh/screen.ts` supaya `style-src 'self'` tetap berlaku. Tes halaman contoh sekarang berjalan di bawah kebijakan yang sama.
+
+`npm run e2e:install` menguji semuanya dengan `sshd` asli, firewall yang hanya membuka port 22, dan rekaman lalu lintas yang diperiksa dari private key, passphrase, dan teks yang diketik.
+
 ## Tambahan pada desain yang disetujui
 
 Saat mencocokkan desain dengan cara kerja Docker, ada empat keadaan yang belum tertampung. Semuanya memakai tampilan yang sudah ada, hanya kalimatnya yang baru:

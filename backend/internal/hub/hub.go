@@ -183,6 +183,7 @@ func (h *Hub) Web() http.Handler {
 	in.GET("/access", h.access)
 	in.POST("/vms/:vm/access", h.unlock)
 	in.DELETE("/vms/:vm/access", h.lock)
+	in.GET("/vms/:vm/terminal", h.terminal)
 	in.POST("/vms/:vm/containers/:name/:action", h.act)
 	return g
 }

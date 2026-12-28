@@ -7,7 +7,7 @@ images=myvm-test
 for i in backend agent; do
   docker buildx build -q --load --target $i --build-arg VERSION=test --build-arg IMAGES=$images -t $images/myvm-$i:latest .. >/dev/null &
 done
-docker buildx build -q --load -t $images/myvm-frontend:latest ../../frontend >/dev/null &
+docker buildx build -q --load --build-context backend=.. -t $images/myvm-frontend:latest ../../frontend >/dev/null &
 wait
 docker save $images/myvm-{backend,agent,frontend}:latest | docker exec -i myvm-lab-vm1 docker load -q
 docker save $images/myvm-agent:latest | docker exec -i myvm-lab-vm2 docker load -q

@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { Refused, type Api, type Live, type OpenAccess, type Scenario, type Settings } from './api'
+import { pretendShell } from './demo-shell'
 import DemoSwitcher from '@/components/DemoSwitcher.vue'
 import { buildSeries, buildSnapshot, sampleKey, type SampleContainer, type SampleVm } from './mock'
 import type { AuditAction, Device, LogLine, Stop, Vm } from './types'
@@ -181,6 +182,7 @@ export const api: Api = {
     open = open.filter((l) => l.vm !== vm)
     record('lock', vm)
   },
+  shell: (vm, login, on) => pretendShell(snap.vms.find((v) => v.id === vm)!, login, on),
   async act(vm, name, action) {
     if (!open.some((l) => l.vm === vm && l.until > Date.now())) throw new Refused('locked')
     const c = find(vm, name)

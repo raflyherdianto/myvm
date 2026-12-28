@@ -18,12 +18,10 @@ const fleet = useFleet()
 const el = ref<HTMLDialogElement>()
 const mode = ref<Loan['mode']>('control')
 const code = ref('')
-const keyName = ref('')
 const failed = ref(false)
 const left = ref(0)
 const busy = ref(false)
 const other = ref('')
-const keyMissing = ref(false)
 const codeField = ref<HTMLInputElement>()
 /** The VM as it is now: it may get its code while this is open. */
 const vm = computed(() => access.asking && (fleet.vmById(access.asking.vm.id) ?? access.asking.vm))
@@ -38,8 +36,7 @@ watch(() => access.asking, async (ask) => {
   if (!ask) return el.value?.close()
   mode.value = access.allows(ask.vm, ask.mode) ? ask.mode : 'control'
   code.value = ''
-  keyName.value = ''
-  failed.value = keyMissing.value = false
+  failed.value = false
   other.value = ''
   await nextTick()
   el.value?.showModal()
@@ -48,8 +45,7 @@ watch(() => access.asking, async (ask) => {
 
 async function submit() {
   if (!vm.value || busy.value) return
-  keyMissing.value = mode.value === 'terminal' && !keyName.value
-  if (code.value.length !== 6 || keyMissing.value) return
+  if (code.value.length !== 6) return
   busy.value = true
   const no = await access.open(vm.value, mode.value, code.value)
   busy.value = false
@@ -60,10 +56,6 @@ async function submit() {
     code.value = ''
     codeField.value?.focus()
   }
-}
-function pick(e: Event) {
-  keyName.value = (e.target as HTMLInputElement).files?.[0]?.name ?? ''
-  keyMissing.value = false
 }
 </script>
 
@@ -95,16 +87,6 @@ function pick(e: Event) {
           <p v-if="other" class="error" role="alert">{{ other }}</p>
           <p id="unlock-help" class="mute small">{{ t('access.codeHelp', { vm: vm.name }) }}</p>
         </div>
-        <div v-if="mode === 'terminal'" class="field">
-          <span class="legend">{{ t('access.key') }}</span>
-          <div class="row">
-            <label class="btn line pick">{{ keyName || t('access.chooseKey') }}<input class="sr" type="file" @change="pick" /></label>
-            <button v-if="api.demo" type="button" class="plain" @click="keyName = 'sample_ed25519'; keyMissing = false">{{ t('access.sampleKey') }}</button>
-          </div>
-          <p v-if="keyMissing" class="error" role="alert">{{ t('access.keyMissing') }}</p>
-          <p class="mute small">{{ t('access.keyHelp') }}</p>
-          <p v-if="api.demo" class="small note">{{ t('access.sampleKeyNote') }}</p>
-        </div>
         <button class="btn brass" type="submit" :disabled="busy">{{ t('access.submit', { vm: vm.name }) }}</button>
         <p v-if="api.demo" class="mute small">{{ t('demo.codeHint') }}</p>
       </template>
@@ -130,9 +112,6 @@ legend { margin-bottom: 8px; }
 .choice input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--act); }
 .choice small { display: block; font-size: 0.875rem; color: var(--mute); }
 .code { font-size: 1.5rem; font-weight: 600; letter-spacing: 0.28em; max-width: 11ch; min-height: 48px; }
-.pick { cursor: pointer; max-width: 100%; }
-.pick:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
-.note { background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; }
 .btn.brass { min-height: 48px; }
 @media (max-width: 859px) {
   dialog { margin: auto auto 0; width: 100vw; max-width: 100vw; border-radius: 16px 16px 0 0; }

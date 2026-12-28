@@ -102,7 +102,7 @@ func (a *Agents) containerID(vmID, name string) string {
 var refusals = map[string]int{
 	"wrong": http.StatusForbidden, "locked": http.StatusForbidden, "mode": http.StatusForbidden, "protected": http.StatusForbidden,
 	"no-key": http.StatusConflict, "no-offer": http.StatusConflict, "docker": http.StatusConflict, "failed": http.StatusConflict,
-	"gone": http.StatusNotFound, "blocked": http.StatusTooManyRequests, "busy": http.StatusTooManyRequests,
+	"ssh": http.StatusConflict, "gone": http.StatusNotFound, "blocked": http.StatusTooManyRequests, "busy": http.StatusTooManyRequests,
 }
 
 // passed reports whether the agent agreed. Otherwise it answers the page.

@@ -20,6 +20,7 @@ type Desk struct {
 	Access  *Access
 	Docker  *docker.Client
 	Watcher *Watcher
+	Relay   *Relay
 	Changed func() // called after an action, so that the page sees the result soon
 	Log     *slog.Logger
 }
@@ -44,6 +45,8 @@ func (d *Desk) Answer(ctx context.Context, ask wire.Ask) wire.Answer {
 		a.Grant, a.Seconds, err = grant, int(life.Seconds()), no
 	case "lock":
 		d.Access.Lock(ask.Grant)
+	case "terminal":
+		err = d.Relay.Open(ctx, ask.Relay, ask.Grant)
 	default:
 		if isAction(ask.Do) {
 			err = d.act(ctx, ask)

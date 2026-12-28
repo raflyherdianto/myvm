@@ -12,8 +12,15 @@ const (
 	EnrolPath   = "/agent/v1/enrol"
 	ConnectPath = "/agent/v1/connect"
 
+	// RelayPath is where an agent brings the connection to its SSH server. RelayHeader holds
+	// the number of the terminal that waits for it.
+	RelayPath   = "/agent/v1/relay"
+	RelayHeader = "Myvm-Relay"
+
 	// MaxMessage is the largest message either side accepts.
 	MaxMessage = 1 << 20
+	// MaxRelay is the same for a terminal. An SSH packet is at most 35,000 bytes.
+	MaxRelay = 128 << 10
 )
 
 // EnrolRequest trades a one-time token for a credential of the agent's own.
@@ -148,13 +155,14 @@ type Lines struct {
 // Ask is something the agent has to decide or do. It always gets one Answer with the same ID.
 type Ask struct {
 	ID string `json:"id"`
-	Do string `json:"do"` // new-key, confirm-key, unlock, lock, start, stop, restart
+	Do string `json:"do"` // new-key, confirm-key, unlock, lock, start, stop, restart, terminal
 
 	Token     string `json:"token,omitempty"` // new-key, confirm-key: the token of the enrolment
 	Code      string `json:"code,omitempty"`  // confirm-key, unlock
 	Mode      string `json:"mode,omitempty"`  // unlock
 	Grant     string `json:"grant,omitempty"` // all others, and the one that unlock replaces
 	Container string `json:"container,omitempty"`
+	Relay     string `json:"relay,omitempty"` // terminal: see RelayHeader
 }
 
 // Answer has no Why when it worked. Otherwise Why is one of these:
@@ -168,6 +176,7 @@ type Ask struct {
 //	protected  this container may not be stopped
 //	gone       the container does not exist any more
 //	docker     Docker refused, Detail says why
+//	ssh        the SSH server of this VM does not answer
 //	busy       too much at the same time
 //	failed     something else went wrong, the log of the agent says what
 type Answer struct {

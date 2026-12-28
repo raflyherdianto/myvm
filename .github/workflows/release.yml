@@ -31,6 +31,8 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: { go-version-file: backend/go.mod, cache-dependency-path: backend/go.sum }
       - run: go vet -tags "db lab" ./...
+      - run: go vet ./cmd/sshwasm
+        env: { GOOS: js, GOARCH: wasm }
       - run: go test -race ./...
       - run: go test -tags db -p 1 -parallel 3 ./internal/store ./internal/auth ./internal/alert ./internal/hub
         env: { MYVM_TEST_DB: "postgres://postgres:test@127.0.0.1:5432/postgres" }
@@ -78,4 +80,4 @@ jobs:
           }
           build backend --target backend --build-arg "VERSION=$version" --build-arg "IMAGES=$images" backend
           build agent --target agent --build-arg "VERSION=$version" --build-arg "IMAGES=$images" backend
-          build frontend frontend
+          build frontend --build-context backend=backend frontend

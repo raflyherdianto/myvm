@@ -169,19 +169,19 @@ Bergantung pada: 19
 
 ## Tahap 3: Terminal
 
-### [ ] 16. Penerus koneksi SSH (S)
-- [ ] Agent hanya menyambung ke satu alamat yang ditetapkan di VM, dan hanya dengan izin Terminal
-- [ ] Koneksi langsung ditutup saat akses dikunci atau waktunya habis
-- [ ] Diuji dengan firewall aktif di VM. Aturan yang dibutuhkan dicatat
+### [x] 16. Penerus koneksi SSH (S)
+- [x] Agent hanya menyambung ke satu alamat yang ditetapkan di VM, dan hanya dengan izin Terminal
+- [x] Koneksi langsung ditutup saat akses dikunci atau waktunya habis
+- [x] Diuji dengan firewall aktif di VM. Aturan yang dibutuhkan dicatat (README: port 22 dari jaringan Docker)
 
 Bergantung pada: 14. File: `internal/agent/relay.go`, `internal/hub/relay.go`
 
-### [ ] 17. SSH di browser (M)
-- [ ] Terminal asli berjalan, termasuk `top`, ubah ukuran layar, dan tempel teks. Dicoba di ukuran HP
-- [ ] Private key tidak muncul di permintaan jaringan, penyimpanan browser, atau log hub
-- [ ] Sidik jari server yang berubah menghentikan koneksi dan menampilkan peringatan
+### [x] 17. SSH di browser (M)
+- [x] Terminal asli berjalan, termasuk `top`, ubah ukuran layar, dan tempel teks. Dicoba di ukuran HP
+- [x] Private key tidak muncul di permintaan jaringan, penyimpanan browser, atau log hub
+- [x] Sidik jari server yang berubah menghentikan koneksi dan menampilkan peringatan
 
 Bergantung pada: 16. File: `backend/cmd/sshwasm`, `TerminalView.vue`, `UnlockDialog.vue`
 
 ### Titik periksa E
-- [ ] Ketiga mode bekerja di lab dari awal sampai akhir
+- [x] Ketiga mode bekerja di lab dari awal sampai akhir
