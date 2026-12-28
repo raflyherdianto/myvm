@@ -390,6 +390,13 @@ Gerak menjelaskan perpindahan kunci atau perubahan keadaan. Gantungan berpindah 
 
 **The Gerak Boleh Hilang Rule.** Saat pengguna meminta gerak dikurangi, perpindahan gantungan dilewati dan perubahan tetap langsung terjadi. Animasi serta transisi CSS lain juga dimatikan.
 
+### Perintah dan Panduan
+- Kotak perintah selalu menyebut VM tempat menjalankannya, kecuali judul di atasnya sudah menyebutnya.
+- Setiap perintah ditemani "Cara menjalankan perintah ini" (`RunHelp`), atau berada di halaman Panduan yang langkahnya sudah terlihat.
+- Batas yang hanya bisa diubah di VM tidak pernah menjadi jalan buntu. Pesannya diberi tautan ke tugas yang tepat di Panduan, misalnya `/guide?vm=vm-2&mode=terminal#mode`.
+- Tugas di Panduan dinamai menurut tujuan orang, bukan nama perintahnya, dan ditutup dengan tanda berhasil.
+- Semua perintah ditulis di `src/lib/command.ts`.
+
 ## Do's and Don'ts
 
 ### Do:

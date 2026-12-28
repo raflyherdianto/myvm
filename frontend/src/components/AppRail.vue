@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, Box, LayoutList, Plus, ScrollText, Settings } from '@lucide/vue'
+import { Bell, BookOpen, Box, LayoutList, Plus, ScrollText, Settings } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { api } from '#api'
 import { useAccess } from '@/stores/access'
@@ -19,6 +19,7 @@ const links = [
   { to: '/containers', key: 'containers', icon: Box },
   { to: '/alerts', key: 'alerts', icon: Bell },
   { to: '/audit', key: 'audit', icon: ScrollText },
+  { to: '/guide', key: 'guide', icon: BookOpen },
   { to: '/settings', key: 'settings', icon: Settings },
 ] as const
 

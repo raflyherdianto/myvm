@@ -60,7 +60,7 @@ test('a command can still be copied by hand when the browser refuses', async ({ 
   await page.goto('/vms/new')
   await page.click('.box .btn')
   await button(page, 'Copy').click()
-  const command = await page.locator('.cmd pre').first().innerText()
+  const command = await page.locator('.cmd pre').innerText()
   expect(await page.evaluate(() => getSelection()!.toString())).toBe(command)
   await expect(button(page, 'Copy')).toBeVisible() // it does not claim that it was copied
 
@@ -142,6 +142,47 @@ test('the heartbeat can be set up and turned off', async ({ page }) => {
   await expect(page.getByText('You will not be told if vm-1 goes down')).toBeVisible()
 })
 
+test('the guide leads from a limit to the command that changes it', async ({ page }) => {
+  await page.goto('/vms/vm-2/terminal')
+  await page.getByRole('link', { name: 'How to allow it' }).click()
+  const task = page.locator('#mode')
+  await expect(task).toHaveAttribute('open', '')
+  await expect(task.locator('.cmd p')).toHaveText('Run this on vm-2')
+  await expect(task.locator('pre')).toContainText('MYVM_MODE=terminal/')
+  await button(page, 'Control').click()
+  await expect(task).toContainText('vm-2 allows Control.')
+  await expect(task.locator('pre')).toHaveCount(0)
+  await button(page, 'Monitor').click()
+  await expect(task.locator('pre')).toContainText('MYVM_MODE=monitor/')
+
+  // Another VM has other commands. The one that hosts MyVM cannot be taken out.
+  await expect(page.locator('#remove')).toBeVisible()
+  await button(page, 'vm-1').click()
+  await expect(page.locator('#remove')).toHaveCount(0)
+  await expect(task).toContainText('vm-1 allows Terminal.')
+  await healthy(page)
+})
+
+test('commands start with sudo for someone who needs it, on every page', async ({ page }) => {
+  await page.goto('/guide?vm=vm-2&mode=terminal#mode')
+  await page.getByLabel('Add sudo to all commands').check()
+  await expect(page.locator('#mode pre')).toHaveText(/^d=\$\(sudo docker inspect .* myvm-agent\) && cd "\$d" &&\nsudo sed -i .* &&\nsudo docker compose up -d$/)
+  await page.goto('/vms/new')
+  await page.click('.box .btn')
+  await expect(page.locator('.cmd pre')).toHaveText(/^mkdir [^]*\nEND\nsudo docker compose up -d$/)
+  await page.getByText('How to run this command').click()
+  await page.getByLabel('Add sudo to all commands').uncheck()
+  await expect(page.locator('.cmd pre')).toHaveText(/\nEND\ndocker compose up -d$/)
+})
+
+test('settings point to the guide for what the page cannot change', async ({ page }) => {
+  await page.goto('/settings')
+  await page.getByRole('link', { name: 'Change the password' }).click()
+  await expect(page.locator('#password')).toHaveAttribute('open', '')
+  await expect(page.locator('#password pre')).toHaveText('docker exec -it myvm-backend myvm reset-password')
+  await expect(page.locator('#password')).toBeInViewport()
+})
+
 test('MyVM can be installed on the home screen', async ({ page }) => {
   await page.goto('/')
   const chrome = await page.context().newCDPSession(page)
@@ -161,7 +202,7 @@ test('MyVM can be installed on the home screen', async ({ page }) => {
 
 const pages = [
   '/', '/?state=empty', '/?state=single', '/vms/vm-2', '/vms/staging', '/containers', '/vms/vm-2/containers/toko-api', '/vms/vm-1/containers/cloudflared',
-  '/vms/vm-1/terminal', '/alerts', '/audit', '/settings', '/more', '/vms/new',
+  '/vms/vm-1/terminal', '/alerts', '/audit', '/guide', '/guide?vm=vm-2&mode=terminal#mode', '/guide#backup', '/settings', '/more', '/vms/new',
 ]
 for (const width of [1440, 390]) {
   for (const look of ['light', 'dark']) {

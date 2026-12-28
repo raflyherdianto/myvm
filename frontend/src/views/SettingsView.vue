@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import { ChevronRight } from '@lucide/vue'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api } from '#api'
 import type { Settings } from '@/api/api'
 import type { Device } from '@/api/types'
 import AlertForm from '@/components/AlertForm.vue'
-import CommandBox from '@/components/CommandBox.vue'
 import HeartbeatForm from '@/components/HeartbeatForm.vue'
 import PageHead from '@/components/PageHead.vue'
 import { locales, setLocale } from '@/i18n'
@@ -18,6 +18,8 @@ const prefs = usePrefs()
 const session = useSession()
 const { ago } = useFormat()
 const looks: Look[] = ['light', 'dark', 'device']
+/** These need a command on the VM, which the guide explains. */
+const ways = ['password', 'username', 'authenticator', 'unban', 'backup'] as const
 const devices = ref<Device[]>([])
 const failed = ref(false)
 async function loadDevices(first?: () => Promise<void>) {
@@ -89,10 +91,7 @@ async function keep(days: number) {
       <section>
         <div><h2>{{ t('settings.account') }}</h2><p class="mute">{{ t('settings.accountHelp') }}</p></div>
         <div class="col">
-          <div class="field"><span class="legend">{{ t('settings.resetPassword') }}</span><CommandBox text="docker exec -it myvm-backend myvm reset-password" /></div>
-          <div class="field"><span class="legend">{{ t('settings.resetUser') }}</span><CommandBox text="docker exec -it myvm-backend myvm reset-username" /></div>
-          <div class="field"><span class="legend">{{ t('settings.resetApp') }}</span><CommandBox text="docker exec -it myvm-backend myvm reset-authenticator" /></div>
-          <div class="field"><span class="legend">{{ t('settings.unban') }}</span><CommandBox text="docker exec -it myvm-backend myvm unban 203.0.113.24" /></div>
+          <ul class="ways"><li v-for="w in ways" :key="w"><RouterLink :to="{ path: '/guide', hash: `#${w}` }">{{ t(`guide.${w}.title`) }}<ChevronRight :size="18" aria-hidden="true" /></RouterLink></li></ul>
           <button class="btn line out" @click="session.logout()">{{ t('nav.logout') }}</button>
         </div>
       </section>
@@ -112,6 +111,9 @@ async function keep(days: number) {
 .devs li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; border-top: 1px solid var(--line); }
 .devs li:first-child { border-top: 0; margin-top: -12px; }
 .devs small { display: block; font-size: 0.875rem; color: var(--mute); }
+.ways li { border-top: 1px solid var(--line); }
+.ways li:first-child { border-top: 0; margin-top: -12px; }
+.ways a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; font-weight: 600; }
 .out { justify-self: start; }
 @media (max-width: 859px) {
   .sets section { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }

@@ -3,8 +3,10 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useSession } from '@/stores/session'
+import { command } from '@/lib/command'
 import CommandBox from './CommandBox.vue'
 import KeyTag from './KeyTag.vue'
+import RunHelp from './RunHelp.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -25,7 +27,8 @@ onBeforeUnmount(() => clearInterval(timer))
       <h1>{{ t('server.title') }}</h1>
       <p>{{ t('server.body') }}</p>
     </div>
-    <CommandBox text="docker ps --filter name=myvm" />
+    <CommandBox :text="command.start" :where="t('run.hub')" />
+    <RunHelp :vm="t('run.hub')" />
     <p class="mute" role="status">{{ t('server.retry') }}</p>
   </main>
 </template>

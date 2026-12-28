@@ -5,6 +5,8 @@ import { useRouter } from 'vue-router'
 import { api } from '#api'
 import { Refused } from '@/api/api'
 import CommandBox from '@/components/CommandBox.vue'
+import RunHelp from '@/components/RunHelp.vue'
+import { command } from '@/lib/command'
 import KeyTag from '@/components/KeyTag.vue'
 import { setLocale, type Locale } from '@/i18n'
 import { useFormat } from '@/lib/format'
@@ -82,7 +84,7 @@ async function second() {
     <div class="hooks" aria-hidden="true"><KeyTag v-for="n in 4" :key="n" :tag="n - 1" :height="64" hook /></div>
     <div class="card">
       <h1>{{ t('login.title') }}</h1>
-      <div v-if="blocked" class="col" role="alert"><h2>{{ t('login.blocked') }}</h2><template v-if="session.block?.until"><p>{{ t('login.blockedBody', { time: until }) }}</p></template><template v-else><p>{{ t('login.blockedForever') }}</p><CommandBox text="docker exec -it myvm-backend myvm unban all" /></template></div>
+      <div v-if="blocked" class="col" role="alert"><h2>{{ t('login.blocked') }}</h2><template v-if="session.block?.until"><p>{{ t('login.blockedBody', { time: until }) }}</p></template><template v-else><p>{{ t('login.blockedForever') }}</p><CommandBox :text="command.unban" :where="t('run.hub')" /><RunHelp :vm="t('run.hub')" /></template></div>
       <form v-else-if="step === 'who'" class="col" novalidate @submit.prevent="first">
         <div class="field"><label for="l-user">{{ t('login.username') }}</label><input id="l-user" ref="nameField" v-model="user" class="input" autocomplete="username" autocapitalize="off" /></div>
         <div class="field"><label for="l-pass">{{ t('login.password') }}</label><input id="l-pass" v-model="pass" class="input" type="password" autocomplete="current-password" :aria-invalid="error === 'wrong'" /></div>
@@ -95,7 +97,7 @@ async function second() {
         <div class="row"><button class="btn" :disabled="busy">{{ t('login.submit') }}</button><button type="button" class="btn line" @click="restart()">{{ t('common.back') }}</button></div>
       </form>
       <p class="mute small">{{ t('login.after') }}</p>
-      <details><summary>{{ t('login.forgot') }}</summary><p class="small">{{ t('login.forgotBody') }}</p><CommandBox text="docker exec -it myvm-backend myvm reset-password" /></details>
+      <details><summary>{{ t('login.forgot') }}</summary><p class="small">{{ t('login.forgotBody') }} {{ t('guide.password.why') }}</p><CommandBox :text="command.password" :where="t('run.hub')" /><RunHelp :vm="t('run.hub')" /></details>
     </div>
     <footer>
       <p v-if="api.demo">{{ t('demo.loginHint') }}</p>

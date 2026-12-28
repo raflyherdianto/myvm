@@ -9,6 +9,7 @@ import { useFleet } from '@/stores/fleet'
 import { byAttention, stoppedOnPurpose, useNote, useVmState } from '@/lib/vm-state'
 import AccessPanel from './AccessPanel.vue'
 import AlertNotice from './AlertNotice.vue'
+import { command } from '@/lib/command'
 import CommandBox from './CommandBox.vue'
 import ContainerTable from './ContainerTable.vue'
 import HistoryChart from './HistoryChart.vue'
@@ -74,8 +75,9 @@ const colour = computed(() => `var(--tag-${props.vm.tag % 4})`)
         <h3>{{ t('vm.offlineSteps') }}</h3>
         <ol>
           <li>{{ t('vm.offline1') }}</li>
-          <li>{{ t('vm.offline2') }}<CommandBox text="docker ps --filter name=myvm-agent" /></li>
-          <li>{{ t('vm.offline3') }}</li>
+          <li>{{ t('vm.offline2') }}<CommandBox :text="command.list" :where="vm.name" /></li>
+          <li>{{ t('vm.offline3') }}<CommandBox :text="command.restartAgent" :where="vm.name" /></li>
+          <li>{{ t('vm.offlineMore') }} <RouterLink :to="{ path: '/guide', query: { vm: vm.id }, hash: '#silent' }">{{ t('guide.see') }}</RouterLink></li>
         </ol>
       </div>
     </section>

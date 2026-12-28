@@ -112,6 +112,9 @@ The agent reaches the SSH server of its own VM and nothing else. When it does no
 
 ## Everyday commands
 
+The page *Guide* in MyVM shows these commands ready to copy, with the steps for someone who never
+used a terminal.
+
 | On | Command | What it does |
 |---|---|---|
 | any VM | `docker compose pull && docker compose up -d` | Update |

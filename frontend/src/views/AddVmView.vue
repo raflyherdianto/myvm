@@ -8,6 +8,8 @@ import { api } from '#api'
 import { Refused } from '@/api/api'
 import type { AccessMode } from '@/api/types'
 import CommandBox from '@/components/CommandBox.vue'
+import RunHelp from '@/components/RunHelp.vue'
+import { command as commands } from '@/lib/command'
 import KeyTag from '@/components/KeyTag.vue'
 import PageHead from '@/components/PageHead.vue'
 import { useFormat } from '@/lib/format'
@@ -148,7 +150,7 @@ function finish() {
       <h2 ref="heading" tabindex="-1">{{ t('add.run', { name }) }}</h2>
       <p>{{ t('add.runHelp') }}</p>
       <CommandBox :text="command" />
-      <details><summary>{{ t('add.denied') }}</summary><p class="small">{{ t('add.deniedHelp') }}</p><CommandBox text="cd ~/myvm-agent && sudo docker compose up -d" /></details>
+      <RunHelp :vm="name" />
       <p v-if="expired" class="error" role="alert">{{ t('add.expired') }}</p>
       <p v-else class="wait" role="status"><LoaderCircle :size="20" aria-hidden="true" />{{ t('add.waiting', { name }) }}</p>
       <p v-if="!expired" class="mute small">{{ t('add.until', { time: time(ticket.until) }) }}</p>
@@ -164,7 +166,8 @@ function finish() {
       <h2 ref="heading" tabindex="-1">{{ t('add.scan') }}</h2>
       <template v-if="gone">
         <p>{{ t('add.noQr', { name }) }}</p>
-        <CommandBox text="docker exec -it myvm-agent agent new-qr" />
+        <CommandBox :text="commands.newQr" :where="name" />
+        <RunHelp :vm="name" />
         <RouterLink class="btn" :to="`/vms/${name}`">{{ t('add.toVm', { name }) }}</RouterLink>
       </template>
       <template v-else-if="trouble">

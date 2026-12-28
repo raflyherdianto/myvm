@@ -56,7 +56,7 @@ async function run(action: Action) {
     <p v-else-if="vm.dockerDown" class="mute small">{{ t('container.dockerAct') }}</p>
     <!-- Restarting the agent or its proxy would cut the very connection that carries the command. -->
     <p v-else-if="container.protectedAs === 'agent'" class="small">{{ t('container.agentAct') }}</p>
-    <p v-else-if="fixed" class="small">{{ t('access.monitorOnly') }}. {{ t('access.monitorOnlyHelp') }}</p>
+    <p v-else-if="fixed" class="small">{{ t('access.monitorOnly') }}. {{ t('access.monitorOnlyHelp') }} <RouterLink :to="{ path: '/guide', query: { vm: vm.id }, hash: '#mode' }">{{ t('access.allow') }}</RouterLink></p>
     <template v-else-if="!open">
       <button class="btn" :class="{ line: !primary }" @click="access.ask(vm, 'control')"><Lock :size="16" aria-hidden="true" />{{ t(still && !again ? 'container.openToStart' : 'container.openToAct') }}</button>
     </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, LogOut, Plus, ScrollText, Settings } from '@lucide/vue'
+import { BookOpen, ChevronRight, LogOut, Plus, ScrollText, Settings } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { api } from '#api'
 import KeyTag from '@/components/KeyTag.vue'
@@ -26,6 +26,7 @@ const { time } = useFormat()
     </ul>
     <ul class="panel menu">
       <li><RouterLink to="/audit"><span class="ic"><ScrollText :size="20" aria-hidden="true" /></span>{{ t('nav.audit') }}<ChevronRight :size="18" aria-hidden="true" /></RouterLink></li>
+      <li><RouterLink to="/guide"><span class="ic"><BookOpen :size="20" aria-hidden="true" /></span>{{ t('nav.guide') }}<ChevronRight :size="18" aria-hidden="true" /></RouterLink></li>
       <li><RouterLink to="/settings"><span class="ic"><Settings :size="20" aria-hidden="true" /></span>{{ t('nav.settings') }}<ChevronRight :size="18" aria-hidden="true" /></RouterLink></li>
       <li><button @click="session.logout()"><span class="ic"><LogOut :size="20" aria-hidden="true" /></span>{{ t('nav.logout') }}</button></li>
     </ul>

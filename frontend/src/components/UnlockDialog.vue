@@ -7,8 +7,10 @@ import { useAccess, type Loan } from '@/stores/access'
 import { useFleet } from '@/stores/fleet'
 import { useFormat } from '@/lib/format'
 import { useRefusal } from '@/lib/refusal'
+import { command } from '@/lib/command'
 import CommandBox from './CommandBox.vue'
 import KeyTag from './KeyTag.vue'
+import RunHelp from './RunHelp.vue'
 
 const { t } = useI18n()
 const { time } = useFormat()
@@ -73,11 +75,13 @@ async function submit() {
           <input v-model="mode" type="radio" name="mode" :value="m" :disabled="!access.allows(vm, m)" />
           <span><b>{{ t(`access.${m}`) }}</b><small>{{ access.allows(vm, m) ? t(`access.${m}Help`) : t('access.ceiling') }}</small></span>
         </label>
+        <RouterLink v-if="modes.some((m) => !access.allows(vm!, m))" class="small" :to="{ path: '/guide', query: { vm: vm.id, mode: 'terminal' }, hash: '#mode' }" @click="el?.close()">{{ t('access.allow') }}</RouterLink>
       </fieldset>
       <p v-if="blocked" class="error" role="alert">{{ t('access.blocked', { vm: vm.name, time: time(blocked) }) }}</p>
       <div v-else-if="!vm.hasKey" class="field">
         <p>{{ t('access.noKey', { vm: vm.name }) }}</p>
-        <CommandBox text="docker exec -it myvm-agent agent new-qr" />
+        <CommandBox :text="command.newQr" :where="vm.name" />
+        <RunHelp :vm="vm.name" />
       </div>
       <template v-else>
         <div class="field">

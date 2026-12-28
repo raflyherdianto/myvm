@@ -1,7 +1,7 @@
 import type en from './en'
 
 const id: typeof en = {
-  nav: { overview: 'Ringkasan', containers: 'Container', alerts: 'Peringatan', audit: 'Riwayat audit', settings: 'Pengaturan', more: 'Lainnya', main: 'Utama', yourVms: 'VM kamu', addVm: 'Tambah VM', logout: 'Keluar', skip: 'Langsung ke isi' },
+  nav: { overview: 'Ringkasan', containers: 'Container', alerts: 'Peringatan', audit: 'Riwayat audit', guide: 'Panduan', settings: 'Pengaturan', more: 'Lainnya', main: 'Utama', yourVms: 'VM kamu', addVm: 'Tambah VM', logout: 'Keluar', skip: 'Langsung ke isi' },
   demo: {
     label: 'Data contoh', scenario: 'Situasi',
     incident: 'Ada yang rusak', healthy: 'Semua sehat', single: 'Hanya satu VM', empty: 'Belum ada VM',
@@ -27,7 +27,7 @@ const id: typeof en = {
     hubNote: 'Tempat MyVM berjalan', dockerDown: 'Docker di {name} tidak menjawab, jadi status container-nya belum diketahui. Angka CPU, RAM, dan storage tetap terbaru.',
     offlineTitle: '{name} tidak mengirim data',
     offlineBody: 'Data terakhir masuk pukul {time}. VM mungkin mati, atau koneksi internetnya terputus. Angka sebelum itu ditandai sebagai data lama.',
-    offlineSteps: 'Yang bisa dicoba', offline1: 'Periksa di konsol penyedia VM apakah VM menyala.', offline2: 'Di VM, periksa apakah agent berjalan:', offline3: 'Kalau VM menyala, restart agent. Data yang disimpannya selama terputus akan dikirim.',
+    offlineSteps: 'Yang bisa dicoba', offline1: 'Periksa di konsol penyedia VM apakah VM menyala.', offline2: 'Di VM, periksa apakah agent berjalan:', offline3: 'Kalau VM menyala, jalankan ulang agent. Data yang disimpannya selama terputus akan dikirim:', offlineMore: 'Masih terputus?',
     history: 'Riwayat', range: 'Rentang waktu', r1h: '1 jam', r24h: '24 jam', r7d: '7 hari', r90d: '90 hari', asTable: 'Lihat sebagai tabel', asChart: 'Lihat sebagai grafik', time: 'Waktu', noData: 'Tidak ada data di rentang ini', lastKnown: 'Terakhir diketahui {v}, {time}', stopMark: '{name} mati',
     cpuUse: 'Pemakaian CPU', ramUse: 'Pemakaian RAM', networksTitle: 'Docker network', networkHelp: 'Container di network yang sama bisa saling memanggil lewat nama.', netContainers: '{n} container', netUnused: 'Tidak dipakai container mana pun', driver: 'Jenis',
     systemTitle: 'Resource', system: '{os}, {cores} core CPU', imagesTitle: 'Image', imagesHelp: 'Image adalah cetakan untuk menjalankan container. Image yang tidak dipakai tetap memakan storage.',
@@ -79,12 +79,12 @@ const id: typeof en = {
     manual: { title: '{name} dihentikan oleh admin', short: 'Dihentikan admin', body: 'Seseorang menghentikan container ini dari MyVM. Container tetap mati sampai kamu menjalankannya.', code: '0 berarti ditutup dengan normal', steps: ['Jalankan lagi saat dibutuhkan.'] },
   },
   access: {
-    monitor: 'Pantau', control: 'Kontrol', terminal: 'Terminal', locked: 'Terkunci', until: 'sampai {time}', cannotOpen: 'Belum bisa dibuka', highest: 'Mode tertinggi di sini', openTitle: 'Akses {mode} terbuka', monitorOnly: 'VM ini hanya mengizinkan Pantau', monitorOnlyHelp: 'Batas ini ditentukan di VM itu sendiri, lewat MYVM_MODE di file .env milik MyVM.', openUntil: 'Terbuka s.d. {time}',
+    monitor: 'Pantau', control: 'Kontrol', terminal: 'Terminal', locked: 'Terkunci', until: 'sampai {time}', cannotOpen: 'Belum bisa dibuka', highest: 'Mode tertinggi di sini', openTitle: 'Akses {mode} terbuka', monitorOnly: 'VM ini hanya mengizinkan Pantau', monitorOnlyHelp: 'Demi keamanan, izin lain hanya bisa diberikan dari VM itu sendiri, dengan satu perintah.', openUntil: 'Terbuka s.d. {time}',
     monitorHelp: 'Melihat semuanya, tidak mengubah apa pun', controlHelp: 'Menjalankan, menghentikan, dan me-restart container', terminalHelp: 'Menjalankan perintah di VM',
     open: 'Buka akses', lock: 'Kunci lagi', isOpen: '{vm} terbuka', timeLeft: 'sisa {time}', extend: 'Tambah 30 menit',
     title: 'Buka {vm} selama 30 menit', choose: 'Apa yang kamu butuhkan?', code: 'Kode 6 digit untuk {vm}', codeHelp: 'Buka aplikasi authenticator dan cari "MyVM: {vm}". Kode ini diperiksa langsung oleh VM.',
     wrong: 'Kodenya salah. Sisa {n} percobaan.', wrongHelp: 'Kode berganti setiap 30 detik, jadi tunggu kode berikutnya.', blocked: 'Terlalu banyak kode salah. {vm} terkunci sampai {time}.',
-    ceiling: 'Tidak diizinkan di VM ini. Batas ini ditentukan saat agent dipasang.',
+    ceiling: 'Belum diizinkan di VM ini', allow: 'Cara mengizinkannya',
     submit: 'Buka {vm}', noKey: '{vm} belum punya kode di aplikasi authenticator kamu. Jalankan ini di VM, lalu pindai QR yang muncul:', closed: '{vm} sudah terkunci lagi', expired: 'Waktu habis. {vm} terkunci lagi.', lockedPanel: 'Kamu bisa melihat semuanya. Untuk mengubah sesuatu, buka akses dengan kode authenticator.',
   },
   refused: {
@@ -93,8 +93,8 @@ const id: typeof en = {
   },
   terminal: {
     title: 'Terminal', locked: 'Terminal terkunci', lockedBody: 'Untuk membukanya, siapkan kode VM ini. Setelah itu kamu memilih private key SSH.', openTerminal: 'Buka terminal', needTerminal: 'Akses baru terbuka untuk Kontrol. Buka akses Terminal untuk melanjutkan.',
-    notAllowed: 'Terminal dimatikan di {vm}', notAllowedBody: 'Mode tertinggi di VM ini adalah {mode}. Untuk mengubahnya, isi MYVM_MODE=terminal di file .env milik MyVM di VM itu sendiri, lalu jalankan docker compose up -d di sana.',
-    loginTitle: 'Login ke {vm} dengan SSH', user: 'User di VM', userHelp: 'Misalnya ubuntu atau root.', key: 'Private key SSH', keyHelp: 'Kunci hanya dibaca di browser ini. Kunci tidak dikirim ke MyVM, dan dihapus saat kamu meninggalkan halaman ini atau akses tertutup.', chooseKey: 'Pilih file kunci', keyMissing: 'Pilih file kunci dulu.', sampleKey: 'Pakai kunci contoh', sampleKeyNote: 'Ini pratinjau dengan data contoh, jadi jangan pakai kunci aslimu.',
+    notAllowed: 'Terminal dimatikan di {vm}', notAllowedBody: 'VM ini sekarang hanya mengizinkan {mode}. Demi keamanan, Terminal hanya bisa diizinkan dari VM itu sendiri, dengan satu perintah.',
+    loginTitle: 'Login ke {vm} dengan SSH', user: 'User di VM', userHelp: 'Misalnya ubuntu atau root.', key: 'Private key SSH', keyHelp: 'Kunci hanya dibaca di browser ini. Kunci tidak dikirim ke MyVM, dan dihapus saat kamu meninggalkan halaman ini atau akses tertutup.', chooseKey: 'Pilih file kunci', whereKey: 'Di mana file kuncinya?', whereKeyHelp: 'Pilih file yang biasa kamu pakai untuk SSH ke VM ini, bukan yang berakhiran .pub. Biasanya ada di folder .ssh. Saat jendela pilih file terbuka, tempel alamat ini di kolom nama file, lalu tekan Enter:', keyWindows: 'Windows', keyWsl: 'Ubuntu di Windows (WSL). Ganti "nama" dengan nama user Ubuntu kamu', you: 'nama', keyMac: 'Mac. Tekan Cmd+Shift+G dulu', keyMissing: 'Pilih file kunci dulu.', sampleKey: 'Pakai kunci contoh', sampleKeyNote: 'Ini pratinjau dengan data contoh, jadi jangan pakai kunci aslimu.',
     passphrase: 'Passphrase kunci', connect: 'Sambungkan', connecting: 'Menyambung ke {vm}', again: 'Sambungkan lagi', close: 'Tutup', cancel: 'Batal', screen: 'Terminal {vm}', leave: 'Terminal akan tertutup kalau kamu meninggalkan halaman ini. Tinggalkan?',
     firstTitle: 'Apakah ini benar {vm}?', firstBody: 'Browser ini baru pertama kali tersambung ke server SSH-nya. Server menunjukkan sidik jari ini:', firstCheck: 'Untuk memastikan, jalankan ini di VM lewat jalur lain, lalu bandingkan:', trust: 'Ya, sambungkan',
     changedTitle: 'Server {vm} berbeda dari sebelumnya', changedBody: 'Koneksi dihentikan dan kuncimu tidak dipakai. Ini terjadi kalau VM dipasang ulang, tetapi juga kalau ada yang menaruh server lain di tengah jalan. Bandingkan sidik jarinya di VM itu sendiri sebelum melanjutkan.', before: 'Sebelumnya', now: 'Sekarang', unknownKey: 'jenis kunci lain', trustNew: 'Sudah saya bandingkan, percayai yang baru',
@@ -110,6 +110,28 @@ const id: typeof en = {
     intro: 'Semua login, akses yang dibuka, dan tindakan. Yang kamu ketik di terminal tidak direkam.', when: 'Waktu', what: 'Kejadian', where: 'Perangkat', failed: 'Gagal', unknown: 'Hasil tidak diketahui', empty: 'Belum ada catatan.', onlyFailed: 'Hanya yang gagal',
     actions: { login: 'Login', 'login-failed': 'Login gagal dari {subject}', 'open-control': 'Membuka Kontrol', 'open-terminal': 'Membuka Terminal', lock: 'Mengunci akses', restart: 'Me-restart {subject}', stop: 'Menghentikan {subject}', start: 'Menjalankan {subject}', 'restart-failed': 'Mencoba me-restart {subject}', 'stop-failed': 'Mencoba menghentikan {subject}', 'start-failed': 'Mencoba menjalankan {subject}', 'show-key': 'Menampilkan QR untuk VM ini', 'vm-added': 'Menambahkan VM ini', 'code-failed': 'Kode authenticator salah', 'vm-revoked': 'Mencabut akses VM ini', 'reset-password': 'Mengganti password dari server', 'reset-username': 'Mengganti username dari server', 'reset-authenticator': 'Mengganti aplikasi authenticator dari server', 'change-alerts': 'Mengubah pengaturan peringatan', 'change-heartbeat': 'Mengubah alamat heartbeat', 'change-logs': 'Mengubah lama simpan log', 'forget-device': 'Menghapus perangkat tepercaya {subject}' },
   },
+  run: {
+    where: 'Jalankan di {vm}', hub: 'VM tempat MyVM berjalan', how: 'Cara menjalankan perintah ini',
+    open: 'Buka aplikasi terminal di komputermu', openHelp: 'Di Windows, tekan tombol Start, ketik Terminal, lalu tekan Enter. Di Mac, tekan Cmd+Spasi, ketik Terminal, lalu tekan Enter.',
+    login: 'Masuk ke {vm}', loginHelp: 'Pakai cara yang biasa kamu pakai. Contohnya seperti ini, dengan user dan alamat VM kamu sendiri:', loginExample: 'ssh ubuntu{\'@\'}alamat-vm', console: 'Belum pernah masuk? Buka halaman penyedia VM kamu. Biasanya ada alamat VM dan tombol konsol di sana.',
+    paste: 'Salin, tempel, lalu tekan Enter', pasteHelp: 'Tekan Salin di kotak perintah. Di jendela terminal, tempel dengan Ctrl+V atau klik kanan (Cmd+V di Mac), lalu tekan Enter.',
+    sudo: 'Tambahkan sudo ke semua perintah', sudoHelp: 'Nyalakan kalau muncul "permission denied", lalu salin lagi perintahnya. VM mungkin meminta password user kamu.',
+    notHere: 'Jangan jalankan dari Terminal di MyVM. Sebagian perintah me-restart MyVM, dan terminal itu ikut terputus sebelum selesai.',
+  },
+  guide: {
+    how: 'Cara menjalankan perintah', why: 'Beberapa hal hanya bisa diubah dari VM-nya sendiri. Dengan begitu, orang yang berhasil masuk ke halaman ini tetap tidak bisa menguasai VM kamu. Semua perintahnya tinggal disalin.',
+    which: 'VM mana yang mau kamu atur?', onVm: 'Di {vm}', onHub: 'Di {vm}, tempat MyVM berjalan', onHubUnknown: 'Di VM tempat MyVM berjalan', worked: 'Tanda berhasil:', see: 'Lihat caranya',
+    mode: { title: 'Mengizinkan Kontrol atau Terminal', now: '{vm} sekarang mengizinkan: {mode}', why: 'Mode menentukan apa yang paling jauh bisa dilakukan dari halaman ini. Setelah diizinkan pun, setiap kali memakainya kamu tetap memasukkan kode dari aplikasi authenticator.', choose: 'Yang ingin kamu izinkan di {vm}', run: 'Jalankan perintah ini, lalu tunggu beberapa detik. Baris ini berubah sendiri setelah berhasil.', set: '{vm} sudah mengizinkan {mode}.', qr: 'Jalankan perintah ini, lalu pindai QR yang muncul dengan aplikasi seperti Google Authenticator atau Aegis.', open: 'Buka halaman VM, lalu pilih Buka akses.' },
+    qr: { title: 'Membuat kode authenticator baru', when: 'HP hilang atau ganti, atau belum pernah memindai QR', why: 'Perintah ini menampilkan QR untuk dipindai di aplikasi authenticator. Kode lama langsung tidak berlaku, dan akses yang sedang terbuka ditutup.', done: 'di aplikasi authenticator ada entri baru "MyVM: {vm}". Hapus entri lamanya.' },
+    update: { title: 'Memperbarui MyVM', when: 'Ada versi baru', why: 'Perbarui VM tempat MyVM berjalan lebih dulu, lalu VM lainnya. Data dan pengaturan tidak berubah. Halaman ini terputus sebentar, lalu tersambung lagi sendiri.', done: 'semua baris terakhir berisi Started, Running, atau Healthy.' },
+    silent: { title: 'Memeriksa VM yang terputus', when: 'VM menyala, tetapi tidak mengirim data', why: 'Agent adalah program kecil MyVM di tiap VM. Kalau agent berhenti, datanya tidak sampai ke halaman ini.', list: 'Lihat apakah agent berjalan. Status myvm-agent seharusnya diawali Up.', restart: 'Jalankan ulang agent. Data yang disimpannya selama terputus akan dikirim.', log: 'Masih terputus? Baris terakhir dari perintah ini menyebutkan penyebabnya.', done: '{vm} berhenti ditandai terputus dalam satu menit.' },
+    remove: { title: 'Mengeluarkan VM dari MyVM', when: 'VM sudah tidak dipakai atau dipindahkan', why: 'Container dan data lain di VM itu tidak disentuh.', revoke: 'Cabut izinnya di VM tempat MyVM berjalan.', agent: 'Hapus agent di {vm}. Lewati langkah ini kalau VM-nya sudah tidak ada.', done: '{vm} hilang dari daftar VM.' },
+    password: { title: 'Mengganti password', when: 'Lupa password, atau ada orang lain yang tahu', why: 'Kamu diminta mengetik password baru dua kali. Teksnya sengaja tidak terlihat saat diketik. Semua perangkat akan keluar dari MyVM.', done: 'muncul tulisan "Done. Every device was logged out."' },
+    username: { title: 'Mengganti username', when: 'Username yang dipakai untuk masuk', why: 'Kamu diminta mengetik username baru. Semua perangkat akan keluar dari MyVM.', done: 'muncul tulisan "Done. Every device was logged out."' },
+    authenticator: { title: 'Mengganti kode untuk login', when: 'HP dengan aplikasi authenticator hilang atau ganti', why: 'Pindai QR yang muncul, lalu ketik kode 6 digit dari aplikasi. Ini hanya untuk login. Tiap VM punya kodenya sendiri, jadi buat juga kode baru untuk tiap VM.', done: 'muncul tulisan "Done. Every device was logged out."' },
+    unban: { title: 'Membuka blokir login', when: 'Muncul "Terlalu banyak percobaan gagal"', why: 'Perintah ini membuka semua alamat yang diblokir karena terlalu sering salah login.', done: 'muncul tulisan "Done." dan jumlah blokir yang dibuka.' },
+    backup: { title: 'Mencadangkan data MyVM', when: 'Sebelum pindah VM, dan sesekali untuk berjaga-jaga', why: 'Perintah ini membuat dua file di folder utama user kamu: myvm.sql berisi data, myvm.env berisi kuncinya. Simpan keduanya di luar VM ini, di tempat yang hanya bisa kamu buka. Yang satu tidak berguna tanpa yang lain.', done: 'dua file itu tampil, dan ukurannya bukan 0.' },
+  },
   settings: {
     language: 'Bahasa', look: 'Tampilan', light: 'Terang', dark: 'Gelap', device: 'Ikuti perangkat',
     notify: 'Peringatan', notifyHelp: 'MyVM mengirim pesan saat container mati, VM terputus, atau batas tercapai.', telegram: 'Telegram', telegramToken: 'Token bot', telegramChat: 'ID chat', webhook: 'Webhook', webhookUrl: 'URL webhook', test: 'Kirim percobaan', sending: 'Mengirim...', sampleNote: 'Ini pratinjau dengan data contoh, jadi jangan isi token aslimu.',
@@ -122,7 +144,7 @@ const id: typeof en = {
     heartbeatOn: 'Dipanggil tiap menit di {host}.', heartbeatLast: 'Terakhir {when}.', heartbeatBad: 'Panggilan terakhir ke {host} gagal: {why}.', heartbeatKept: 'Isi hanya kalau ingin menggantinya.', heartbeatStop: 'Matikan',
     logs: 'Log tersimpan', logsHelp: 'Berapa lama MyVM menyimpan log terakhir dari container yang mati.', days: '{n} hari',
     devices: 'Perangkat tepercaya', devicesHelp: 'Perangkat ini tidak ikut diblokir saat orang lain gagal login dari jaringan yang sama.', thisDevice: 'Perangkat ini', forget: 'Hapus', lastUsed: 'Terakhir dipakai {when}',
-    account: 'Password dan username', accountHelp: 'Demi keamanan, keduanya tidak bisa diubah di halaman ini. Jalankan salah satu perintah ini di VM tempat MyVM dipasang:', resetPassword: 'Ganti password', resetUser: 'Ganti username', resetApp: 'Ganti aplikasi authenticator, misalnya saat HP hilang', unban: 'Buka blokir alamat IP',
+    account: 'Login dan cadangan', accountHelp: 'Demi keamanan, ini hanya bisa diubah dari VM tempat MyVM berjalan. Pilih salah satu untuk melihat caranya.',
     about: 'MyVM adalah open source dengan lisensi AGPL-3.0.',
   },
   add: {
@@ -130,7 +152,7 @@ const id: typeof en = {
     title: 'Tambah VM', firstTitle: 'Hubungkan VM pertamamu', firstBody: 'MyVM sudah berjalan, tetapi belum ada VM yang mengirim data. Pasang agent kecil di VM untuk melihat container, resource, dan log di sini.', firstHint: 'Kamu bisa mulai dari VM tempat MyVM berjalan.',
     name: 'Nama', nameHelp: 'Huruf kecil, angka, dan tanda hubung', nameBad: 'Pakai huruf kecil, angka, dan tanda hubung, misalnya vm-3.', nameTaken: 'Nama ini sudah dipakai.',
     ceiling: 'Mode tertinggi yang diizinkan di VM ini', ceilingHelp: 'Batas ini disimpan di VM dan tidak bisa dinaikkan dari halaman ini.', next: 'Buat perintah',
-    run: 'Jalankan ini di {name}', runHelp: 'Masuk ke VM seperti biasa, lalu tempelkan perintah ini. Token hanya berlaku sekali dan kedaluwarsa dalam 10 menit. VM hanya perlu akses internet keluar.', denied: 'Muncul "permission denied"?', deniedHelp: 'User kamu di VM itu tidak punya izin memakai Docker. Jalankan ini setelah perintah di atas:', waiting: 'Menunggu {name} terhubung', simulate: 'Simulasikan koneksi',
+    run: 'Jalankan ini di {name}', runHelp: 'Masuk ke VM seperti biasa, lalu tempelkan perintah ini. Token hanya berlaku sekali dan kedaluwarsa dalam 10 menit. VM hanya perlu akses internet keluar.', waiting: 'Menunggu {name} terhubung', simulate: 'Simulasikan koneksi',
     scan: 'Hubungkan authenticator', scanHelp: 'Pindai dengan aplikasi seperti Google Authenticator atau Aegis. QR hanya tampil sekali dan tidak disimpan MyVM.', making: 'VM sedang membuat kode', onPhone: 'Buka di aplikasi pada perangkat ini', byHand: 'Ketik kunci secara manual', byHandHelp: 'Tambahkan entri di aplikasi secara manual, beri nama "MyVM: {name}", lalu pakai kunci ini:', noQr: 'QR untuk {name} hanya bisa tampil di sini sekali, saat pertama kali terhubung. Kalau aplikasimu belum punya entri untuk VM ini, jalankan ini di VM, lalu pindai QR yang muncul:', toVm: 'Ke {name}', qrAlt: 'Kode QR untuk aplikasi authenticator', confirm: 'Ketik kode 6 digit dari aplikasi', finish: 'Selesai', done: '{name} sudah terhubung',
     connected: '{name} mengirim data', steps: { name: 'Nama dan mode', run: 'Pasang agent', scan: 'Authenticator' },
   },
@@ -139,7 +161,7 @@ const id: typeof en = {
     wrong: 'Username atau password salah. Sisa {n} percobaan.', blocked: 'Terlalu banyak percobaan gagal', blockedBody: 'Jaringan ini diblokir sampai {time}. Kalau terus berulang, blokir menjadi permanen sampai dibuka dari server.', forgot: 'Lupa password?', forgotBody: 'Jalankan ini di VM tempat MyVM dipasang:', missing: 'Isi username dan password.', wrongCode: 'Kodenya salah. Sisa {n} percobaan.', expired: 'Waktu untuk mengisi kode habis. Masuk lagi dari awal.', blockedForever: 'Jaringan ini diblokir sampai dibuka dari server. Jalankan ini di VM tempat MyVM dipasang:',
   },
   notFound: { title: 'Halaman ini tidak ada', body: 'VM atau container mungkin sudah dihapus.', home: 'Ke ringkasan' },
-  server: { title: 'MyVM tidak menjawab', body: 'Server MyVM mungkin sedang mati atau dimulai ulang. VM kamu yang lain tetap berjalan seperti biasa. Kalau tidak pulih, periksa di VM tempat MyVM dipasang:', retry: 'Mencoba lagi setiap 5 detik', lost: 'Terputus dari MyVM. Angka di halaman ini belum diperbarui. Menyambung lagi…', loading: 'Memuat…', noAnswer: 'MyVM tidak menjawab. Coba lagi sebentar.' },
+  server: { title: 'MyVM tidak menjawab', body: 'Server MyVM mungkin sedang mati atau dimulai ulang. VM kamu yang lain tetap berjalan seperti biasa. Kalau tidak pulih dalam beberapa menit, nyalakan lagi dengan perintah ini:', retry: 'Mencoba lagi setiap 5 detik', lost: 'Terputus dari MyVM. Angka di halaman ini belum diperbarui. Menyambung lagi…', loading: 'Memuat…', noAnswer: 'MyVM tidak menjawab. Coba lagi sebentar.' },
 }
 
 export default id

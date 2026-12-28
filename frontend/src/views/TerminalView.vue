@@ -44,6 +44,12 @@ let shell: Shell | null = null
 let screen: Screen | null = null
 
 const kindFiles: Record<string, string> = { 'ssh-rsa': 'rsa', 'ssh-ed25519': 'ed25519' }
+/** Where people keep the keys they use for SSH. The window for choosing a file hides these folders. */
+const places = computed(() => [
+  { on: 'keyWindows', path: '%USERPROFILE%\\.ssh' },
+  { on: 'keyWsl', path: `\\\\wsl.localhost\\Ubuntu\\home\\${t('terminal.you')}\\.ssh` },
+  { on: 'keyMac', path: '~/.ssh' },
+])
 const compare = computed(() => `ssh-keygen -lf /etc/ssh/ssh_host_${kindFiles[shown.value.split(' ')[0]] ?? 'ecdsa'}_key.pub`)
 const print = (hostKey: string) => hostKey.split(' ')[1] ?? t('terminal.unknownKey')
 
@@ -202,7 +208,7 @@ onBeforeUnmount(() => {
         <p>{{ t('terminal.firstBody') }}</p>
         <p class="print">{{ print(shown) }}</p>
         <p>{{ t('terminal.firstCheck') }}</p>
-        <CommandBox :text="compare" />
+        <CommandBox :text="compare" :where="vm.name" />
         <div class="row">
           <button class="btn brass" @click="trust">{{ t('terminal.trust') }}</button>
           <button class="btn quiet" @click="back">{{ t('terminal.cancel') }}</button>
@@ -218,7 +224,7 @@ onBeforeUnmount(() => {
       <h2 class="danger"><ShieldAlert :size="24" aria-hidden="true" />{{ t('terminal.changedTitle', { vm: vm.name }) }}</h2>
       <p>{{ t('terminal.changedBody') }}</p>
       <dl><dt>{{ t('terminal.before') }}</dt><dd class="print">{{ print(recall(vm.id).hostKey) }}</dd><dt>{{ t('terminal.now') }}</dt><dd class="print">{{ print(shown) }}</dd></dl>
-      <CommandBox v-if="shown" :text="compare" />
+      <CommandBox v-if="shown" :text="compare" :where="vm.name" />
       <div class="row">
         <button class="btn" @click="step = 'form'">{{ t('terminal.cancel') }}</button>
         <button class="plain" @click="accept">{{ t('terminal.trustNew') }}</button>
@@ -240,6 +246,10 @@ onBeforeUnmount(() => {
         </div>
         <p v-if="keyMissing" class="error" role="alert">{{ t('terminal.keyMissing') }}</p>
         <p class="mute small">{{ t('terminal.keyHelp') }}</p>
+        <details class="where"><summary>{{ t('terminal.whereKey') }}</summary>
+          <p>{{ t('terminal.whereKeyHelp') }}</p>
+          <dl><template v-for="p in places" :key="p.on"><dt>{{ t(`terminal.${p.on}`) }}</dt><dd><CommandBox :text="p.path" /></dd></template></dl>
+        </details>
         <p v-if="api.demo" class="small note">{{ t('terminal.sampleKeyNote') }}</p>
       </div>
       <div v-if="locked" class="field">
@@ -252,7 +262,7 @@ onBeforeUnmount(() => {
 
     <section v-else class="shut">
       <Lock :size="32" aria-hidden="true" />
-      <template v-if="!access.allows(vm, 'terminal')"><h2>{{ t('terminal.notAllowed', { vm: vm.name }) }}</h2><p>{{ t('terminal.notAllowedBody', { mode: t(`access.${vm.ceiling}`) }) }}</p></template>
+      <template v-if="!access.allows(vm, 'terminal')"><h2>{{ t('terminal.notAllowed', { vm: vm.name }) }}</h2><p>{{ t('terminal.notAllowedBody', { mode: t(`access.${vm.ceiling}`) }) }}</p><RouterLink class="btn brass" :to="{ path: '/guide', query: { vm: vm.id, mode: 'terminal' }, hash: '#mode' }">{{ t('access.allow') }}</RouterLink></template>
       <template v-else-if="vm.link === 'offline'"><h2>{{ t('vm.offlineTitle', { name: vm.name }) }}</h2><p>{{ t('container.offlineAct') }}</p></template>
       <template v-else>
         <h2>{{ t('terminal.locked') }}</h2>
@@ -267,6 +277,9 @@ onBeforeUnmount(() => {
 .up { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-weight: 600; margin-bottom: -16px; min-height: 32px; }
 .card { display: grid; gap: 20px; justify-items: start; max-width: 560px; }
 .card > .field, .card > .cmd, .card > dl { width: 100%; }
+.where dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.where dt { margin-top: 8px; font-size: 0.875rem; }
+.where p { margin: 8px 0 4px; }
 .card h2 { font-size: 1.375rem; }
 .danger { display: flex; gap: 10px; align-items: center; color: var(--crit); }
 .pick { cursor: pointer; max-width: 100%; }

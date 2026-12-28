@@ -15,6 +15,7 @@ export const router = createRouter({
     { path: '/containers', name: 'containers', component: () => import('./views/ContainersView.vue') },
     { path: '/alerts', name: 'alerts', component: () => import('./views/AlertsView.vue') },
     { path: '/audit', name: 'audit', component: () => import('./views/AuditView.vue') },
+    { path: '/guide', name: 'guide', component: () => import('./views/GuideView.vue') },
     { path: '/settings', name: 'settings', component: () => import('./views/SettingsView.vue') },
     { path: '/more', name: 'more', component: () => import('./views/MoreView.vue') },
     { path: '/:rest(.*)*', name: 'missing', component: () => import('./views/NotFoundView.vue') },

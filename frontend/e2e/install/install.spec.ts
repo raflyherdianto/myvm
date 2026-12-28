@@ -16,6 +16,13 @@ async function login(page: Page) {
   await expect(page.locator('.rail')).toBeVisible()
 }
 
+/** The commands that the guide shows for a task, to be run from any folder without a terminal. */
+async function guide(page: Page, vm: string, task: string, mode = '') {
+  await page.goto(`/guide?vm=${vm}${mode && `&mode=${mode}`}#${task}`)
+  await expect(page.locator(`#${task} pre`).first()).toBeVisible()
+  return (await page.locator(`#${task} pre`).allInnerTexts()).map((c) => `cd /\n${c.replace('docker exec -it', 'docker exec')} 2>&1`)
+}
+
 // The content security policy of the web server is part of this test: the page may not
 // write a single error to the console.
 test('from an empty VM to a container that is stopped from the page', async ({ page }) => {
@@ -83,6 +90,34 @@ test('the web server passes on the address that the tunnel reports', async ({ re
   })
   const blocks = docker(1, 'exec', 'myvm-db', 'psql', '-U', 'myvm', '-Atc', 'SELECT * FROM login_block')
   expect(blocks).toContain('203.0.113.9')
+})
+
+test('the commands of the guide do what the guide says', async ({ page }) => {
+  await login(page)
+  await test.step('allow more on a VM, on the hub and elsewhere', async () => {
+    for (const [name, vm, mode, says] of [['vm-1', 1, 'control', 'Control'], ['vm-2', 2, 'terminal', 'Terminal'], ['vm-2', 2, 'control', 'Control']] as const) {
+      const [allow] = await guide(page, name, 'mode', mode)
+      shell(vm, allow)
+      if (vm === 1) await page.goto(`/guide?vm=${name}&mode=${mode}#mode`) // the page may have missed the hub for a moment
+      await expect(page.locator('#mode')).toContainText(`${name} allows ${says}.`, { timeout: 60_000 })
+    }
+    await expect(page.locator('#mode pre')).toHaveCount(0) // vm-2 has a code already
+  })
+  await test.step('check and restart the agent', async () => {
+    const [list, restart, log] = await guide(page, 'vm-2', 'silent')
+    expect(shell(2, list)).toMatch(/Up .*myvm-agent/)
+    shell(2, restart)
+    await expect.poll(() => shell(2, log), { timeout: 30_000 }).toContain('connected to the hub"')
+  })
+  await test.step('back up', async () => {
+    const [backup] = await guide(page, 'vm-1', 'backup')
+    expect(shell(1, backup)).toMatch(/-rw-------.*myvm\.env\n.*-rw-------.*myvm\.sql|-rw-------.*myvm\.sql\n.*-rw-------.*myvm\.env/)
+    expect(shell(1, 'cmp ~/myvm.env /root/myvm/.env && grep -c "CREATE TABLE" ~/myvm.sql && rm ~/myvm.env ~/myvm.sql')).toMatch(/^[1-9]/)
+  })
+  await test.step('unblock', async () => {
+    const [unban] = await guide(page, 'vm-1', 'unban')
+    expect(shell(1, unban)).toContain('Done.')
+  })
 })
 
 // The hub's own VM, because its agent is on a network without a way out, and with a firewall
@@ -224,4 +259,14 @@ test('a backup brings everything back', async ({ page }) => {
   await expect(page.locator('.state', { hasText: 'Running' })).toBeVisible()
   await page.goto('/vms/vm-1')
   await expect(page.locator('main h1')).toHaveText('vm-1')
+})
+
+test('a VM is taken out with the commands of the guide', async ({ page }) => {
+  await login(page)
+  const [revoke, remove] = await guide(page, 'vm-2', 'remove')
+  expect(shell(1, revoke)).toContain('Done.')
+  shell(2, remove)
+  expect(shell(2, "docker ps -a --format '{{.Names}}'").split('\n').sort()).toEqual(['web'])
+  await page.goto('/')
+  await expect(page.locator('.rail').getByText('vm-2')).toHaveCount(0, { timeout: 60_000 })
 })
