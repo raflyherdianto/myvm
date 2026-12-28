@@ -142,6 +142,23 @@ test('the heartbeat can be set up and turned off', async ({ page }) => {
   await expect(page.getByText('You will not be told if vm-1 goes down')).toBeVisible()
 })
 
+test('MyVM can be installed on the home screen', async ({ page }) => {
+  await page.goto('/')
+  const chrome = await page.context().newCDPSession(page)
+  const { errors, data } = await chrome.send('Page.getAppManifest')
+  expect(errors).toEqual([])
+  const { installabilityErrors } = await chrome.send('Page.getInstallabilityErrors')
+  // The tests run in a private window, where Chrome never installs anything.
+  expect(installabilityErrors.map((e) => e.errorId).filter((id) => id !== 'in-incognito')).toEqual([])
+  for (const { src, sizes } of [...JSON.parse(data!).icons, { src: '/apple-touch-icon.png', sizes: '180x180' }]) {
+    const size = await page.evaluate(async (url) => {
+      const { width, height } = await createImageBitmap(await (await fetch(url)).blob())
+      return `${width}x${height}`
+    }, src)
+    expect(size, src).toBe(sizes)
+  }
+})
+
 const pages = [
   '/', '/?state=empty', '/?state=single', '/vms/vm-2', '/vms/staging', '/containers', '/vms/vm-2/containers/toko-api', '/vms/vm-1/containers/cloudflared',
   '/vms/vm-1/terminal', '/alerts', '/audit', '/settings', '/more', '/vms/new',

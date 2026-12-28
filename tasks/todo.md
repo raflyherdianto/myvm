@@ -152,8 +152,8 @@ Bergantung pada: 18. File: `backend/deploy/`, perintah `myvm init`, uji `npm run
 
 Bergantung pada: 18. File: `.github/workflows/release.yml`
 
-### [ ] 21. PWA dan dokumentasi (S)
-- [ ] MyVM bisa dipasang di layar utama HP. `README`, `SECURITY`, dan `LICENSE` (AGPL-3.0) lengkap
+### [x] 21. PWA dan dokumentasi (S)
+- [x] MyVM bisa dipasang di layar utama HP. `README`, `SECURITY`, dan `LICENSE` (AGPL-3.0) lengkap
 
 Bergantung pada: 19. File: `frontend/public/*`, `README.md`, `SECURITY.md`, `LICENSE`
 

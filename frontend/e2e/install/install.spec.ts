@@ -1,4 +1,5 @@
 import { button, expect, test } from '../base'
+import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { code, docker, newQr, setup, shell } from '../hub/lab'
 
@@ -208,4 +209,19 @@ test('a terminal on the VM itself, and nobody in between can read it', async ({ 
     expect(logs).toContain('terminal opened')
     for (const what of [body, 'PRIVATE KEY', 'typed-in-secret', 'open sesame']) expect(logs).not.toContain(what)
   })
+})
+
+// The commands of the README, with all data deleted in between.
+test('a backup brings everything back', async ({ page }) => {
+  const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8')
+  const [backup, restore] = [...readme.split('## Back up and restore')[1].matchAll(/```sh\n(.*?)```/gs)].map((m) => m[1])
+  shell(1, `cd /root/myvm\n${backup}\ndocker compose down --volumes 2>&1\n${restore.replaceAll('up -d', 'up -d 2>&1').replace('stop backend', 'stop backend 2>&1')}`)
+  await expect.poll(() => shell(2, 'docker logs --since 20s myvm-agent 2>&1'), { timeout: 90_000 }).toContain('connected to the hub"')
+  await login(page)
+  await page.goto('/audit')
+  await expect(page.getByText('Stopped web').first()).toBeVisible()
+  await page.goto('/vms/vm-2/containers/web')
+  await expect(page.locator('.state', { hasText: 'Running' })).toBeVisible()
+  await page.goto('/vms/vm-1')
+  await expect(page.locator('main h1')).toHaveText('vm-1')
 })

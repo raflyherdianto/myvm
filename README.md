@@ -45,6 +45,9 @@ that protects your data.
 **3. Add your other VMs** on the page: choose *Add a VM* and paste the command it shows into
 that VM. A VM only connects outward, so its firewall can stay closed.
 
+**On your phone,** open the page and choose *Install app* or *Add to Home screen* in the menu of
+the browser. MyVM then opens like an app.
+
 ### You already run cloudflared
 
 Leave `TUNNEL_TOKEN` out of the command, and connect your own container after `up -d`:
@@ -114,7 +117,24 @@ The agent reaches the SSH server of its own VM and nothing else. When it does no
 | the host of MyVM | `docker compose exec backend myvm reset-authenticator` | New authenticator app |
 | the host of MyVM | `docker compose exec backend myvm unban all` | Unblock every address |
 | the host of MyVM | `docker compose exec backend myvm agent revoke <name>` | Disconnect a VM |
-| the host of MyVM | `docker compose exec db pg_dump -U myvm myvm > myvm.sql` | Back up the data |
+
+## Back up and restore
+
+In the folder of MyVM, on the VM that hosts it:
+
+```sh
+docker compose exec -T db pg_dump -U myvm --clean --if-exists myvm > myvm.sql
+```
+
+Keep `myvm.sql` together with `.env`. One is of no use without the other. To restore, also on
+another VM, put both and `compose.yml` in a folder and run:
+
+```sh
+docker compose up -d
+docker compose stop backend
+docker compose exec -T db psql -q -v ON_ERROR_STOP=1 -U myvm myvm < myvm.sql
+docker compose up -d
+```
 
 ## How it stays safe
 
@@ -129,7 +149,7 @@ The agent reaches the SSH server of its own VM and nothing else. When it does no
 Whoever controls the VM that hosts MyVM can act on another VM while you have it open. The
 limits set on that VM still hold.
 
-Please report security problems privately, under *Security* in this repository.
+Found a security problem? [SECURITY.md](SECURITY.md) says how to report it.
 
 ## Develop
 
