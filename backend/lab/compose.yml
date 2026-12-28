@@ -1,0 +1,42 @@
+# Two pretend VMs for testing. Each is a container with its own Docker inside, so MyVM never
+# sees the containers of the computer it is developed on.
+#
+# Docker inside Docker needs privileged mode, which is close to root on this machine.
+# Use the lab on a development machine only.
+name: myvm-lab
+
+x-vm: &vm
+  image: docker:29.10.2-dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c
+  privileged: true
+  # Docker listens on its socket only, not on the network.
+  command: [dockerd, --host=unix:///var/run/docker.sock, --log-opt=max-size=10m, --log-opt=max-file=1]
+  mem_limit: 1g
+  memswap_limit: 1g
+  networks: [lab]
+  logging:
+    options: { max-size: 10m, max-file: "1" }
+
+services:
+  vm1:
+    <<: *vm
+    container_name: myvm-lab-vm1
+    hostname: vm-1
+    # MyVM's web API, for the development server and for browser tests.
+    ports: ["127.0.0.1:18080:8080"]
+    volumes:
+      - vm1:/var/lib/docker
+      - ../bin:/lab:ro
+  vm2:
+    <<: *vm
+    container_name: myvm-lab-vm2
+    hostname: vm-2
+    volumes:
+      - vm2:/var/lib/docker
+      - ../bin:/lab:ro
+
+networks:
+  lab:
+
+volumes:
+  vm1:
+  vm2:

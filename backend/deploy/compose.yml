@@ -1,0 +1,150 @@
+# MyVM on the VM that hosts the web app. The settings are in .env next to this file.
+# Made by "myvm init", which writes it again on request: put your own changes in
+# compose.override.yml.
+#
+# Update: docker compose pull && docker compose up -d
+name: myvm
+
+# Watchtower would replace the containers one by one, without preparing the database first.
+x-labels: &update-by-hand
+  com.centurylinklabs.watchtower.enable: "false"
+
+x-safe: &safe
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  db:
+    image: postgres:19-alpine
+    container_name: myvm-db
+    labels: { myvm.role: database, <<: *update-by-hand }
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID] # to prepare its folder and leave root
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+    mem_limit: 256m
+    environment:
+      POSTGRES_USER: myvm
+      POSTGRES_PASSWORD: ${MYVM_DB_ADMIN_PASSWORD:?is missing, run myvm init first}
+    volumes: [db:/var/lib/postgresql]
+    networks: [data]
+    healthcheck:
+      test: [CMD, pg_isready, -q, -h, 127.0.0.1, -U, myvm]
+      interval: 5s
+      start_period: 60s
+
+  migrate:
+    <<: *safe
+    image: IMAGES/myvm-backend:${MYVM_VERSION:-latest}
+    container_name: myvm-migrate
+    labels: { myvm.role: migrate, <<: *update-by-hand }
+    restart: "no"
+    command: [migrate]
+    environment:
+      MYVM_DB_ADMIN_URL: postgres://myvm@myvm-db:5432/myvm
+      MYVM_DB_ADMIN_PASSWORD: ${MYVM_DB_ADMIN_PASSWORD}
+      MYVM_DB_PASSWORD: ${MYVM_DB_PASSWORD}
+    networks: [data]
+    depends_on:
+      db: { condition: service_healthy }
+
+  backend:
+    <<: *safe
+    image: IMAGES/myvm-backend:${MYVM_VERSION:-latest}
+    container_name: myvm-backend
+    labels: { myvm.role: backend, <<: *update-by-hand }
+    mem_limit: 128m
+    environment:
+      MYVM_DB_URL: postgres://myvm_app@myvm-db:5432/myvm
+      MYVM_DB_PASSWORD: ${MYVM_DB_PASSWORD}
+      MYVM_KEY: ${MYVM_KEY}
+      MYVM_PUBLIC_URL: ${MYVM_PUBLIC_URL}
+      MYVM_AGENT_URL: ${MYVM_AGENT_URL:-}
+      MYVM_LOCAL_AGENT_TOKEN: ${MYVM_LOCAL_AGENT_TOKEN}
+      MYVM_METRICS_TOKEN: ${MYVM_METRICS_TOKEN:-}
+      MYVM_TRUSTED_PROXIES: myvm-frontend
+    networks: [data, app, agents, outside]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: [CMD, myvm, health]
+      interval: 30s
+      start_period: 30s
+      start_interval: 1s
+
+  frontend:
+    <<: *safe
+    image: IMAGES/myvm-frontend:${MYVM_VERSION:-latest}
+    container_name: myvm-frontend
+    labels: { myvm.role: frontend, <<: *update-by-hand }
+    mem_limit: 64m
+    tmpfs: ["/tmp:uid=101,gid=101,mode=0700"]
+    networks: [app, web]
+    depends_on: [backend]
+
+  # The only container that sees the Docker socket. It has no network.
+  docker-proxy:
+    <<: *safe
+    image: IMAGES/myvm-agent:${MYVM_VERSION:-latest}
+    container_name: myvm-docker-proxy
+    labels: { myvm.role: docker-proxy, <<: *update-by-hand }
+    command: [docker-proxy]
+    user: "0:0" # the Docker socket belongs to root
+    network_mode: none
+    mem_limit: 64m
+    environment:
+      MYVM_MODE: ${MYVM_MODE:-monitor}
+    volumes:
+      - socket:/run/myvm
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  agent:
+    <<: *safe
+    image: IMAGES/myvm-agent:${MYVM_VERSION:-latest}
+    container_name: myvm-agent
+    labels: { myvm.role: agent, <<: *update-by-hand }
+    mem_limit: 64m
+    environment:
+      MYVM_HUB: ws://myvm-backend:8081
+      MYVM_TOKEN: ${MYVM_LOCAL_AGENT_TOKEN}
+      MYVM_NAME: ${MYVM_NAME:-vm-1}
+      MYVM_NOTE: ${MYVM_NOTE:-}
+      MYVM_MODE: ${MYVM_MODE:-monitor}
+    volumes:
+      - socket:/run/myvm
+      - agent:/var/lib/myvm
+    networks: [agents]
+    depends_on: [docker-proxy, backend]
+
+  # Runs only when COMPOSE_PROFILES=tunnel is in .env.
+  cloudflared:
+    <<: *safe
+    image: cloudflare/cloudflared:2026.12.2
+    container_name: myvm-cloudflared
+    labels: *update-by-hand
+    profiles: [tunnel]
+    command: [tunnel, --no-autoupdate, run]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    networks: [web]
+    depends_on: [frontend]
+
+networks:
+  data: { internal: true }
+  app: { internal: true }
+  agents: { internal: true }
+  outside: # for Telegram, webhooks and the heartbeat
+  # Only the tunnel belongs here. MyVM believes what this network says about visitors'
+  # addresses, and blocks failed logins by address.
+  web: { name: myvm-web }
+
+volumes:
+  db:
+  agent:
+  socket:

@@ -1,0 +1,5 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.json",
+  "compilerOptions": { "types": ["node"], "lib": ["ES2023", "DOM", "DOM.Iterable"], "noEmit": true, "noUncheckedIndexedAccess": false },
+  "include": ["**/*.ts"]
+}

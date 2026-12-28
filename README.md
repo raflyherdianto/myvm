@@ -1,0 +1,116 @@
+# MyVM
+
+Watch several VMs from one page, on your phone or your computer, without opening a port or
+showing the address of any of them. You host it yourself.
+
+- CPU, memory and storage of every VM, with history
+- Every container, image and network, and live logs
+- Why a container stopped, with its last log lines, even after the container is gone
+- Alerts by Telegram or webhook
+- Start, stop and restart containers, with a code from your authenticator app for each VM
+
+It needs no Prometheus and no Grafana, but can give its numbers to Prometheus.
+
+## What you need
+
+- A VM with Docker 26 or newer and the Compose plugin
+- A domain on Cloudflare
+- An authenticator app
+
+## Install
+
+**1. Make a tunnel.** In the [Cloudflare dashboard](https://one.dash.cloudflare.com), create a
+tunnel and copy its token. Give it one public hostname, for example `myvm.example.com`, with
+the service `http://myvm-frontend:8080`.
+
+**2. Start MyVM** on the VM that will host the web app:
+
+```sh
+mkdir -p ~/myvm && cd ~/myvm
+docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/out" -e TUNNEL_TOKEN='paste the token' \
+  ghcr.io/raflyherdianto/myvm-backend:latest init https://myvm.example.com
+docker compose up -d
+docker compose exec backend myvm setup
+```
+
+The last command asks for a username and a password, and shows a QR code for your
+authenticator app. Then open `https://myvm.example.com`.
+
+`init` makes `compose.yml` and `.env`. Keep a copy of `.env` in a safe place: it holds the key
+that protects your data.
+
+**3. Add your other VMs** on the page: choose *Add a VM* and paste the command it shows into
+that VM. A VM only connects outward, so its firewall can stay closed.
+
+### You already run cloudflared
+
+Leave `TUNNEL_TOKEN` out of the command, and connect your own container after `up -d`:
+
+```sh
+docker network connect myvm-web <your cloudflared container>
+```
+
+Add nothing else to that network. MyVM believes what it says about visitors' addresses, and
+blocks failed logins by address.
+
+If cloudflared runs on the VM itself and not in a container, put this in
+`compose.override.yml` and use the service `http://127.0.0.1:8080`:
+
+```yaml
+services:
+  frontend:
+    ports: ["127.0.0.1:8080:8080"]
+```
+
+## Start and stop containers from the page
+
+MyVM can only look, until you allow more on the VM itself.
+
+- On the VM that hosts MyVM: set `MYVM_MODE=control` in `.env`, then run
+  `docker compose up -d` and `docker exec -it myvm-agent agent new-qr`.
+- On another VM: choose *Control* when you add it. The page shows the QR code once.
+
+Every VM has its own code, and access closes after 30 minutes. Cloudflare Tunnel, databases
+and MyVM itself cannot be stopped from the page. Protect others with the label
+`myvm.protect=true`.
+
+## Everyday commands
+
+| On | Command | What it does |
+|---|---|---|
+| any VM | `docker compose pull && docker compose up -d` | Update |
+| any VM | `docker exec -it myvm-agent agent new-qr` | New code for this VM, and close all open access |
+| the host of MyVM | `docker compose exec backend myvm reset-password` | New password |
+| the host of MyVM | `docker compose exec backend myvm reset-authenticator` | New authenticator app |
+| the host of MyVM | `docker compose exec backend myvm unban all` | Unblock every address |
+| the host of MyVM | `docker compose exec backend myvm agent revoke <name>` | Disconnect a VM |
+| the host of MyVM | `docker compose exec db pg_dump -U myvm myvm > myvm.sql` | Back up the data |
+
+## How it stays safe
+
+- No VM has an open port. The hub cannot reach a VM; each agent connects to the hub.
+- Only a small proxy without a network sees the Docker socket. It passes on a short list of
+  requests, and can never create or remove a container or run a command in one.
+- The agent on the VM checks the code and the 30 minutes, not the web app.
+- Containers run without root (except that proxy and the start of the database), without
+  extra rights and with a read-only file system.
+
+Whoever controls the VM that hosts MyVM can act on another VM while you have it open. The
+limits set on that VM still hold.
+
+Please report security problems privately, under *Security* in this repository.
+
+## Develop
+
+```sh
+cd backend && go test ./...          # Go 1.27
+cd frontend && npm ci && npm run dev:demo   # Node 26, with sample data
+```
+
+The folder `backend/lab` holds two pretend VMs for the tests that need a real Docker. A push to
+`main` tests everything and publishes the images as `latest`; a tag such as `v1.0.0` publishes
+that release.
+
+## License
+
+[AGPL-3.0](LICENSE)

@@ -1,0 +1,81 @@
+# Tests every change. A change on main also becomes the images with the tag "latest", and a
+# tag such as v1.0.0 becomes the images 1.0.0.
+name: release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: backend } }
+    services:
+      db:
+        image: postgres:19-alpine
+        env: { POSTGRES_PASSWORD: test }
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1 -U postgres" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version-file: backend/go.mod, cache-dependency-path: backend/go.sum }
+      - run: go vet -tags "db lab" ./...
+      - run: go test -race ./...
+      - run: go test -tags db -p 1 -parallel 3 ./internal/store ./internal/auth ./internal/alert ./internal/hub
+        env: { MYVM_TEST_DB: "postgres://postgres:test@127.0.0.1:5432/postgres" }
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level high
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+
+  images:
+    if: github.event_name == 'push'
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Log in to the registry
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env: { TOKEN: "${{ github.token }}" }
+      - name: Build and publish for amd64 and arm64
+        run: |
+          images=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}
+          if [ "$GITHUB_REF_TYPE" = tag ]; then version=${GITHUB_REF_NAME#v} tag=$version; else version=${GITHUB_SHA::7} tag=latest; fi
+          docker buildx create --use
+          build() {
+            docker buildx build --push --platform linux/amd64,linux/arm64 --provenance mode=max --sbom true \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label org.opencontainers.image.licenses=AGPL-3.0-only --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              -t "$images/myvm-$1:$tag" "${@:2}"
+          }
+          build backend --target backend --build-arg "VERSION=$version" --build-arg "IMAGES=$images" backend
+          build agent --target agent --build-arg "VERSION=$version" --build-arg "IMAGES=$images" backend
+          build frontend frontend

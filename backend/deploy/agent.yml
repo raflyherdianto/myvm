@@ -1,0 +1,54 @@
+# The MyVM agent, for every VM except the one that hosts the web app. The page "Add a VM"
+# shows how to start it. The settings are in .env next to this file.
+#
+# Update: docker compose pull && docker compose up -d
+name: myvm-agent
+
+# Watchtower would replace the containers one by one, without preparing the database first.
+x-labels: &update-by-hand
+  com.centurylinklabs.watchtower.enable: "false"
+
+x-safe: &safe
+  image: IMAGES/myvm-agent:${MYVM_VERSION:-latest}
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 64m
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  # The only container that sees the Docker socket. It has no network.
+  docker-proxy:
+    <<: *safe
+    container_name: myvm-docker-proxy
+    labels: { myvm.role: docker-proxy, <<: *update-by-hand }
+    command: [docker-proxy]
+    user: "0:0" # the Docker socket belongs to root
+    network_mode: none
+    environment:
+      MYVM_MODE: ${MYVM_MODE:-monitor}
+    volumes:
+      - socket:/run/myvm
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  # Connects outward only, so this VM needs no open port.
+  agent:
+    <<: *safe
+    container_name: myvm-agent
+    labels: { myvm.role: agent, <<: *update-by-hand }
+    environment:
+      MYVM_HUB: ${MYVM_HUB:?is missing in .env}
+      MYVM_TOKEN: ${MYVM_TOKEN:-}
+      MYVM_NOTE: ${MYVM_NOTE:-}
+      MYVM_MODE: ${MYVM_MODE:-monitor}
+    volumes:
+      - socket:/run/myvm
+      - agent:/var/lib/myvm
+    depends_on: [docker-proxy]
+
+volumes:
+  agent:
+  socket:
