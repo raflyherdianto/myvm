@@ -53,6 +53,18 @@ test('a VM can be added', async ({ page }) => {
   await expect(page.locator('#unlock-code')).toBeVisible() // the code exists now
 })
 
+test('a command can still be copied by hand when the browser refuses', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new DOMException('Write permission denied.', 'NotAllowedError'))
+  })
+  await page.goto('/vms/new')
+  await page.click('.box .btn')
+  await button(page, 'Copy').click()
+  const command = await page.locator('.cmd pre').innerText()
+  expect(await page.evaluate(() => getSelection()!.toString())).toBe(command)
+  await expect(button(page, 'Copy')).toBeVisible() // it does not claim that it was copied
+})
+
 test('search finds containers', async ({ page }) => {
   await page.goto('/')
   await page.fill('.find input', 'invoice')

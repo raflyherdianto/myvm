@@ -4,8 +4,15 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps<{ text: string }>()
 const { t } = useI18n()
 const copied = ref(false)
+const shown = ref<HTMLElement>()
 async function copy() {
-  await navigator.clipboard.writeText(props.text)
+  try {
+    await navigator.clipboard.writeText(props.text)
+  } catch {
+    // The browser does not allow it. With the text selected, copying by hand is one step.
+    getSelection()?.selectAllChildren(shown.value!)
+    return
+  }
   copied.value = true
   setTimeout(() => (copied.value = false), 1800)
 }
@@ -13,7 +20,7 @@ async function copy() {
 
 <template>
   <div class="cmd log">
-    <pre>{{ text }}</pre>
+    <pre ref="shown">{{ text }}</pre>
     <button @click="copy"><span aria-live="polite">{{ copied ? t('common.copied') : t('common.copy') }}</span></button>
   </div>
 </template>
