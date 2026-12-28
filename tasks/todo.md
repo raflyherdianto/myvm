@@ -131,9 +131,9 @@ Bergantung pada: 2, 14. File: `internal/agent/desk.go`, `internal/hub/access.go`
 
 ## Tahap 4: Rilis
 
-### [ ] 18. Tiga image (M)
+### [x] 18. Tiga image (M)
 - [x] Frontend, backend, dan agent berjalan tanpa root (kecuali proxy Docker, tanpa capability), sistem file hanya baca. Versi amd64 diuji di lab
-- [ ] Image arm64 dibuat oleh GitHub Actions dan dijalankan di mesin arm64
+- [x] Image arm64 dibuat oleh GitHub Actions dan dijalankan di mesin arm64
 - [x] Hanya tunnel dan backend yang satu jaringan dengan frontend, supaya container lain tidak bisa memalsukan `CF-Connecting-IP` dan mengakali blokir per IP
 - [x] Program di image agent bernama `agent` dan container-nya `myvm-agent`, karena halaman menampilkan perintah `docker exec -it myvm-agent agent new-qr`
 - [x] Header keamanan dan CSP ketat aktif, dan halaman tetap berfungsi
@@ -146,9 +146,9 @@ File: `frontend/Dockerfile`, `frontend/nginx/`, `backend/Dockerfile`
 
 Bergantung pada: 18. File: `backend/deploy/`, perintah `myvm init`, uji `npm run e2e:install`
 
-### [ ] 20. GitHub Actions (S)
-- [ ] Uji berjalan di setiap perubahan. Rilis membangun tiga image untuk amd64 dan arm64 dengan izin seminimal mungkin, dilengkapi SBOM dan provenance
-- [ ] Action pihak ketiga dikunci ke hash commit
+### [x] 20. GitHub Actions (S)
+- [x] Uji berjalan di setiap perubahan. Rilis membangun tiga image untuk amd64 dan arm64 dengan izin seminimal mungkin, dilengkapi SBOM dan provenance
+- [x] Action pihak ketiga dikunci ke hash commit
 
 Bergantung pada: 18. File: `.github/workflows/release.yml`
 

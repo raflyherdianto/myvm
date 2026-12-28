@@ -33,6 +33,8 @@ docker compose up -d
 docker compose exec backend myvm setup
 ```
 
+To give this VM another name than `vm-1`, change `MYVM_NAME` in `.env` before `up -d`.
+
 The last command asks for a username and a password, and shows a QR code for your
 authenticator app. Then open `https://myvm.example.com`.
 
@@ -48,6 +50,17 @@ Leave `TUNNEL_TOKEN` out of the command, and connect your own container after `u
 
 ```sh
 docker network connect myvm-web <your cloudflared container>
+```
+
+This lasts until that container is made again. To keep it, add the network to the Compose file
+of your cloudflared:
+
+```yaml
+services:
+  cloudflared:
+    networks: [default, myvm-web] # and the networks it already has
+networks:
+  myvm-web: { external: true }
 ```
 
 Add nothing else to that network. MyVM believes what it says about visitors' addresses, and

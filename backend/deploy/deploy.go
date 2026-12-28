@@ -71,6 +71,9 @@ func settings(address, tunnelToken string) string {
 # The address of the web app.
 MYVM_PUBLIC_URL=%s
 
+# The name of this VM on the page. It is fixed once the VM is registered.
+MYVM_NAME=vm-1
+
 # What may be opened on this VM, besides looking: monitor (nothing) or control (start, stop
 # and restart containers, with a code from your authenticator app).
 MYVM_MODE=monitor
